@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<title>Treino</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- barra de descanso -->
+<div id="restbar" class="restbar hidden">
+  <div class="grab"></div>
+  <div class="restrow">
+    <span class="restlbl">Descanso</span>
+    <button class="restadj" data-act="rest-adj" data-v="-15">-15</button>
+    <span id="resttime" class="resttime">00:00</span>
+    <button class="restadj" data-act="rest-adj" data-v="15">+15</button>
+    <button class="restskip" data-act="rest-skip">PULAR</button>
+  </div>
+</div>
+
+<!-- folha (bottom sheet) -->
+<div id="sheet-bg" class="sheet-bg hidden" data-act="sheet-close"></div>
+<div id="sheet" class="sheet hidden"></div>
+
+<div id="toast" class="toast hidden"></div>
+<input type="file" id="file-video" accept="video/*" hidden>
+<input type="file" id="file-import" accept=".json,application/json,text/plain" hidden>
+
+<script src="data.js?v=11"></script>
+<script src="db.js?v=11"></script>
+<script src="app.js?v=11"></script>
+<script src="dash.js?v=11"></script>
+<script src="nutri.js?v=11"></script>
+<script src="backup.js?v=11"></script>
+<script src="views.js?v=11"></script>
+</body>
+</html>
