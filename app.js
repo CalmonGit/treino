@@ -109,15 +109,7 @@ function fmtDate(t) { return new Date(t).toLocaleDateString('pt-BR', { day: '2-d
 function fmtDur(ms) { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`; }
 
 function renderHome() {
-  const today = new Date(); const sow = startOfWeek(today);
-  let week = '';
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(sow); d.setDate(sow.getDate() + i);
-    const plan = S.schedule[d.getDay()];
-    const did = realSessions().find(h => sameDay(new Date(h.start), d));
-    const cls = ['day', plan ? 'plan' : '', plan === 'D' ? 'optday' : '', sameDay(d, today) ? 'today' : '', did ? 'did' : ''].join(' ');
-    week += `<div class="${cls}"><span>${DOW[d.getDay()]}</span><div class="dot">${did ? did.workout : (plan || d.getDate())}</div></div>`;
-  }
+  const today = new Date();
   let hero;
   if (S.active) {
     const a = S.active; const [d, t] = progress(a.w);
@@ -141,7 +133,7 @@ function renderHome() {
   app.innerHTML = `
     <div class="home-h"><div><small>${today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>Treinos</h1></div>
       <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
-    <div class="week">${week}</div>
+    ${weekStripHTML()}
     ${hero}
     ${homeBackupCard()}
     ${homeCardioCard()}
@@ -410,7 +402,7 @@ function renderSession(id) {
   const h = DB.get('sessions', id); if (!h) return go({ name: 'history' });
   const sets = DB.where('sets', r => r.sessionId === id);
   const byEx = {}; sets.forEach(r => (byEx[r.exercise] = byEx[r.exercise] || []).push(r));
-  app.innerHTML = `<div class="top"><div class="toprow"><button class="back" data-act="history">←</button><div class="ttl"><small>${new Date(h.start).toLocaleString('pt-BR', { dateStyle: 'medium', timeStyle: 'short' })}</small><h1>${PROGRAM[h.workout]?.title || h.workout}</h1></div></div></div>
+  app.innerHTML = `<div class="top"><div class="toprow"><button class="back" data-act="${view.from || 'history'}">←</button><div class="ttl"><small>${new Date(h.start).toLocaleString('pt-BR', { dateStyle: 'medium', timeStyle: 'short' })}</small><h1>${PROGRAM[h.workout]?.title || h.workout}</h1></div></div></div>
     <p style="margin:4px 16px;color:var(--mut)">${fmtDur(h.end - h.start)} · ${h.nsets} séries · ${h.vol.toLocaleString('pt-BR')} kg de volume</p>
     ${Object.entries(byEx).map(([ex, rs]) => `<div class="hex"><b>${EXERCISES[ex]?.name || ex}</b><div>${rs.sort((a, b) => a.set - b.set).map(s => `${s.set}) ${s.kg != null && !isBW(ex) ? fmtN(s.kg) + ' kg × ' : ''}${fmtN(s.reps)}`).join(' &nbsp; ')}</div></div>`).join('')}
     <button class="discard" id="delsess">Apagar este registro</button>`;
