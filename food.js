@@ -212,12 +212,16 @@ async function iaLer(b64) {
   const x = iaPropria(); if (!x) throw Object.assign(new Error('sem chave'), { code: 'nokey' });
   let r, txt;
   if (x.p === 'gemini') {
-    r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': x.k },
-      body: JSON.stringify({ contents: [{ parts: [{ text: IA_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: .2 } }),
-    });
-    if (!r.ok) throw Object.assign(new Error('http'), { code: r.status, body: await r.text().catch(() => '') });
-    const j = await r.json(); txt = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    // tenta modelos em ordem: se um estiver sobrecarregado (503), sem cota (429) ou aposentado (404), passa ao próximo
+    const body = JSON.stringify({ contents: [{ parts: [{ text: IA_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: .2 } });
+    let err = null;
+    for (const model of ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite']) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': x.k }, body });
+      if (r.ok) { const j = await r.json(); txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''); if (txt) { err = null; break; } err = Object.assign(new Error('json'), { code: 'json' }); continue; }
+      err = Object.assign(new Error('http'), { code: r.status, body: await r.text().catch(() => '') });
+      if (![404, 429, 500, 503].includes(r.status)) break;
+    }
+    if (err) throw err;
   } else if (x.p === 'claude') {
     r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': x.k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
