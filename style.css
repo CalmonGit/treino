@@ -353,11 +353,17 @@ input,textarea{font:inherit;color:inherit}
 .lg.miss{border:1.5px solid rgba(240,113,79,.7)}.lg.plan{background:var(--in);border:1px solid #3b4552}
 
 /* ---------- figura do exercício ---------- */
-.thumb.fig{background:#0d1116;border:1px solid var(--line);overflow:visible;padding:0}
-.thumb.fig svg,.thumb.fig img{width:100%;height:100%;border-radius:8px;display:block;object-fit:cover}
+.thumb.fig{background:#0d1116;border:1px solid var(--line);padding:0;position:relative}
+.thumb.fig{overflow:hidden;border-radius:9px}
+.thumb.fig > img{width:100%;height:100%;display:block;object-fit:cover}
+.thumb.fig .play{z-index:2;right:1px;bottom:1px}
+.eu{position:absolute;display:block}
+.eu img,.eu i{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eu i{-webkit-mask:var(--mk) center/100% 100% no-repeat;mask:var(--mk) center/100% 100% no-repeat;filter:blur(.6px)}
+.eu-full{position:relative;display:block;height:170px;aspect-ratio:584/1200}
+.eu-full .eu{inset:0}
 .exfig{display:flex;gap:10px;align-items:center;background:#0d1116;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:4px 0 10px}
 .exf-b{display:flex;gap:2px;flex:none}
-.exf-b svg{height:150px;width:auto}
 .exf-img{width:150px;height:150px;object-fit:cover;border-radius:10px;flex:none}
 .exf-l{display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
 .exf-l div{display:flex;gap:7px;align-items:flex-start}

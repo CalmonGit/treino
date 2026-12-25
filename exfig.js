@@ -2,50 +2,55 @@
 /* =====================================================================
    Figura de cada exercício (miniatura no treino e figura na ficha)
    e gesto de arrastar a folha para baixo para fechar.
-   Usa o mesmo boneco do Painel (img/body-*.webp) com os músculos do
-   exercício pintados: principal em vermelho, secundário em laranja.
+   Usa a sua figura (img/eu/) com os músculos do exercício pintados: principal em vermelho, secundário em laranja.
    Se existir img/ex/<id>.webp (imagens do Nano Banana), ela entra no lugar.
    ===================================================================== */
 
 const EX_IMG = new Set([]); // ids com imagem própria em img/ex/<id>.webp
 
-const exCol = w => w >= 1 ? ['#f5502a', .9] : ['#ffb347', .75];
+const exCol = w => w >= 1 ? ['#f5502a', .78] : ['#ffb347', .62];
 
-function exShapes(id, side) {
-  const map = MG[id] || {};
-  return BODY_REG[side].filter(([m]) => map[m]).map(([m, sh]) => { const [c, o] = exCol(map[m]); return `<g class="mh" style="--f:${c};--o:${o}">${sh}</g>`; }).join('');
-}
-const SIDE_W = { front: { shoulders: .8, calves: .3 }, back: { shoulders: .3, calves: .8 } };
+/* você, estilizado com IA (img/eu/frente.webp e costas.webp, 584×1200), com uma máscara por músculo
+   (img/eu/<vista>-<músculo>.png). Caixas de cada músculo em EU.vistas[v].caixas. */
+const EU = { alt: 1200, vistas: {
+  frente: { larg: 584, caixas: { chest: [180, 234, 402, 358], shoulders: [134, 226, 448, 334], biceps: [132, 312, 452, 442], abs: [240, 354, 342, 570], quads: [184, 604, 398, 842] } },
+  costas: { larg: 584, caixas: { upperback: [188, 190, 386, 424], shoulders: [124, 264, 450, 348], triceps: [92, 336, 484, 458], lats: [182, 370, 394, 534], lowerback: [234, 454, 340, 546], glutes: [192, 564, 384, 708], hamstrings: [186, 684, 390, 890], calves: [172, 870, 404, 1122] } },
+} };
+const SIDE_W = { frente: { shoulders: .8 }, costas: { shoulders: .3 } };
 function exSide(id) {
-  const map = MG[id] || {}; const sum = side => Object.keys(BODY_BOX[side]).reduce((a, m) => a + (map[m] || 0) * (SIDE_W[side][m] ?? 1), 0);
-  return sum('back') > sum('front') ? 'back' : 'front';
+  const map = MG[id] || {}; const sum = v => Object.keys(EU.vistas[v].caixas).reduce((a, m) => a + (map[m] || 0) * (SIDE_W[v][m] ?? 1), 0);
+  return sum('costas') > sum('frente') ? 'costas' : 'frente';
+}
+// camadas: a imagem + um bloco colorido recortado pela máscara de cada músculo trabalhado
+function euLayers(id, v) {
+  const map = MG[id] || {};
+  return `<img src="img/eu/${v}.webp" alt="" loading="lazy">` + Object.keys(EU.vistas[v].caixas).filter(m => map[m]).map(m => { const [c, o] = exCol(map[m]); return `<i style="--mk:url(img/eu/${v}-${m}.png);background:${c};opacity:${o}"></i>`; }).join('');
 }
 // recorte quadrado em volta dos músculos principais
-function exBox(id, side) {
-  const map = MG[id] || {}; const box = BODY_BOX[side];
-  let ms = Object.keys(map).filter(m => map[m] >= 1 && box[m]);
-  if (!ms.length) ms = Object.keys(map).filter(m => box[m]);
-  if (!ms.length) return [0, 0, 250, 650];
-  let [x0, y0, x1, y1] = [999, 999, -1, -1];
-  ms.forEach(m => { const b = box[m]; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); });
-  const size = Math.max(150, x1 - x0, y1 - y0) + 24;
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const x = Math.min(Math.max(cx - size / 2, Math.min(0, 250 - size)), Math.max(0, 250 - size));
-  const y = Math.min(Math.max(cy - size / 2, 0), 650 - size);
-  return [Math.round(x), Math.round(y), Math.round(size), Math.round(size)];
+function exBox(id, v) {
+  const map = MG[id] || {}; const V = EU.vistas[v], W = V.larg, H = EU.alt;
+  let ms = Object.keys(map).filter(m => map[m] >= 1 && V.caixas[m]);
+  if (!ms.length) ms = Object.keys(map).filter(m => V.caixas[m]);
+  if (!ms.length) return [0, 0, W, W];
+  let [x0, y0, x1, y1] = [1e9, 1e9, -1, -1];
+  ms.forEach(m => { const b = V.caixas[m]; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); });
+  const size = Math.min(W, Math.max(300, (x1 - x0) * 1.3, (y1 - y0) * 1.3));
+  const x = Math.min(Math.max((x0 + x1) / 2 - size / 2, 0), W - size);
+  const y = Math.min(Math.max((y0 + y1) / 2 - size / 2, 0), H - size);
+  return [x, y, size];
 }
 function exThumbSVG(id) {
   if (EX_IMG.has(id)) return `<img src="img/ex/${id}.webp" alt="" loading="lazy">`;
-  const side = exSide(id); const [x, y, w, h] = exBox(id, side);
-  return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><image href="img/body-${side}.webp" width="250" height="650" class="bm-img"/>${exShapes(id, side)}</svg>`;
+  const v = exSide(id); const [x, y, s] = exBox(id, v); const V = EU.vistas[v];
+  return `<span class="eu" style="width:${V.larg / s * 100}%;height:${EU.alt / s * 100}%;left:${-x / s * 100}%;top:${-y / s * 100}%">${euLayers(id, v)}</span>`;
 }
 function exFigHTML(id) {
   const map = MG[id] || {};
   const prim = Object.keys(map).filter(m => map[m] >= 1).map(m => MUSCLES[m]);
   const sec = Object.keys(map).filter(m => map[m] < 1).map(m => MUSCLES[m]);
   const img = EX_IMG.has(id) ? `<img class="exf-img" src="img/ex/${id}.webp" alt="">` : '';
-  const fig = side => `<svg viewBox="0 30 250 600"><image href="img/body-${side}.webp" width="250" height="650" class="bm-img"/>${exShapes(id, side)}</svg>`;
-  return `<div class="exfig">${img || `<div class="exf-b">${fig('front')}${fig('back')}</div>`}
+  const fig = v => `<span class="eu-full"><span class="eu">${euLayers(id, v)}</span></span>`;
+  return `<div class="exfig">${img || `<div class="exf-b">${fig('frente')}${fig('costas')}</div>`}
     <div class="exf-l">${prim.length ? `<div><i style="background:#f5502a"></i><span><b>Principal</b>${prim.join(', ')}</span></div>` : ''}${sec.length ? `<div><i style="background:#ffb347"></i><span><b>Ajuda</b>${sec.join(', ')}</span></div>` : ''}</div></div>`;
 }
 
