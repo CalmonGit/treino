@@ -1,6 +1,6 @@
 {
-  "name": "Treino ABC + D",
-  "short_name": "Treino",
+  "name": "TreinoUp",
+  "short_name": "TreinoUp",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

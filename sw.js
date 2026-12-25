@@ -1,6 +1,6 @@
 // Service worker: guarda o app para funcionar offline na academia.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo E o ?v= no index.html.
-const CACHE = 'treino-v13';
+const CACHE = 'treino-v14';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'db.js', 'views.js', 'dash.js', 'nutri.js', 'backup.js', 'cal.js', 'exfig.js', 'food.js', 'data/alimentos.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'img/body-front.webp', 'img/body-back.webp'];

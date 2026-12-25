@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Treino — PWA offline (vanilla JS)
+   TreinoUp — PWA offline (vanilla JS)
    Estado em localStorage; vídeos locais em IndexedDB.
    ===================================================================== */
 
