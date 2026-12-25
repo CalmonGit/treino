@@ -72,29 +72,41 @@ const heat = v => [...HEAT].reverse().find(h => v >= h.min).c;
 /* ---------------- desenho do corpo ----------------
    Fundo: img/body-front.webp e img/body-back.webp (250×650, cinza). Por cima, as regiões
    de cada músculo no mesmo sistema de coordenadas, pintadas pela escala HEAT. */
+/* regiões de cada músculo sobre img/body-*.webp (250×650). bx = caixa aproximada [x0,y0,x1,y1] já espelhada */
+const mirrorSh = s => `${s}<g transform="translate(250,0) scale(-1,1)">${s}</g>`;
+const BODY_REG = {
+  front: [
+    ['upperback', '<path d="M108,96 L142,96 L172,118 L125,124 L78,118 Z"/>'],
+    ['shoulders', mirrorSh('<ellipse cx="50" cy="152" rx="14" ry="28"/>')],
+    ['chest', mirrorSh('<path d="M123,124 L80,126 Q63,150 72,180 Q96,193 123,189 Z"/>')],
+    ['biceps', mirrorSh('<ellipse cx="43" cy="212" rx="11" ry="30"/>')],
+    ['abs', '<path d="M100,194 L150,194 L148,288 Q125,306 102,288 Z"/>'],
+    ['quads', mirrorSh('<path d="M78,302 Q58,362 69,452 L111,456 Q121,382 116,332 L97,306 Z"/>')],
+    ['calves', mirrorSh('<ellipse cx="83" cy="525" rx="15" ry="50"/>')],
+  ],
+  back: [
+    ['upperback', '<path d="M125,92 L165,114 L141,172 L125,234 L109,172 L85,114 Z"/>' + mirrorSh('<ellipse cx="91" cy="162" rx="27" ry="20"/>')],
+    ['shoulders', mirrorSh('<ellipse cx="50" cy="152" rx="14" ry="28"/>')],
+    ['lats', mirrorSh('<path d="M70,186 Q66,222 88,268 L110,258 L112,210 L97,188 Z"/>')],
+    ['triceps', mirrorSh('<ellipse cx="42" cy="212" rx="12" ry="30"/>')],
+    ['lowerback', '<rect x="108" y="232" width="34" height="48" rx="12"/>'],
+    ['glutes', mirrorSh('<ellipse cx="97" cy="318" rx="29" ry="37"/>')],
+    ['hamstrings', mirrorSh('<path d="M66,362 Q58,410 70,460 L112,460 Q120,410 118,362 Z"/>')],
+    ['calves', mirrorSh('<ellipse cx="87" cy="510" rx="20" ry="50"/>')],
+  ],
+};
+const BODY_BOX = {
+  front: { upperback: [78, 92, 172, 126], shoulders: [36, 124, 214, 180], chest: [63, 124, 187, 193], biceps: [32, 182, 218, 242], abs: [100, 194, 150, 306], quads: [58, 302, 192, 456], calves: [68, 475, 182, 575] },
+  back: { upperback: [64, 92, 186, 234], shoulders: [36, 124, 214, 180], lats: [66, 186, 184, 268], triceps: [30, 182, 220, 242], lowerback: [108, 232, 142, 280], glutes: [68, 281, 182, 355], hamstrings: [58, 362, 192, 460], calves: [67, 460, 183, 560] },
+};
+
 function bodyMap(res) {
   const M = (m, shape) => {
     const v = res[m].perWeek;
     return `<g class="mh${v > 0 ? '' : ' zero'}" data-m="${m}" style="--f:${heat(v)};--o:${heatO(v)}">${shape}</g>`;
   };
-  const mirror = s => `${s}<g transform="translate(250,0) scale(-1,1)">${s}</g>`;
-  const front = `
-    ${M('upperback', '<path d="M108,96 L142,96 L172,118 L125,124 L78,118 Z"/>')}
-    ${M('shoulders', mirror('<ellipse cx="50" cy="152" rx="14" ry="28"/>'))}
-    ${M('chest', mirror('<path d="M123,124 L80,126 Q63,150 72,180 Q96,193 123,189 Z"/>'))}
-    ${M('biceps', mirror('<ellipse cx="43" cy="212" rx="11" ry="30"/>'))}
-    ${M('abs', '<path d="M100,194 L150,194 L148,288 Q125,306 102,288 Z"/>')}
-    ${M('quads', mirror('<path d="M78,302 Q58,362 69,452 L111,456 Q121,382 116,332 L97,306 Z"/>'))}
-    ${M('calves', mirror('<ellipse cx="83" cy="525" rx="15" ry="50"/>'))}`;
-  const back = `
-    ${M('upperback', '<path d="M125,92 L165,114 L141,172 L125,234 L109,172 L85,114 Z"/>' + mirror('<ellipse cx="91" cy="162" rx="27" ry="20"/>'))}
-    ${M('shoulders', mirror('<ellipse cx="50" cy="152" rx="14" ry="28"/>'))}
-    ${M('lats', mirror('<path d="M70,186 Q66,222 88,268 L110,258 L112,210 L97,188 Z"/>'))}
-    ${M('triceps', mirror('<ellipse cx="42" cy="212" rx="12" ry="30"/>'))}
-    ${M('lowerback', '<rect x="108" y="232" width="34" height="48" rx="12"/>')}
-    ${M('glutes', mirror('<ellipse cx="97" cy="318" rx="29" ry="37"/>'))}
-    ${M('hamstrings', mirror('<path d="M66,362 Q58,410 70,460 L112,460 Q120,410 118,362 Z"/>'))}
-    ${M('calves', mirror('<ellipse cx="87" cy="510" rx="20" ry="50"/>'))}`;
+  const draw = side => BODY_REG[side].map(([m, sh]) => M(m, sh)).join('');
+  const front = draw('front'), back = draw('back');
   const fig = (img, shapes, lbl) => `<div class="bm-fig"><svg viewBox="0 0 250 650">
       <image href="img/body-${img}.webp" width="250" height="650" class="bm-img"/>${shapes}</svg><span>${lbl}</span></div>`;
   return `<div class="bodymap">

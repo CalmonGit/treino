@@ -93,6 +93,7 @@ function render() {
   else if (view.name === 'body') renderBody();
   else if (view.name === 'cardio') renderCardio();
   else if (view.name === 'nutri') renderNutri();
+  else if (view.name === 'food') renderFood();
   else if (view.name === 'backup') renderBackup();
   renderTabs();
 }
@@ -146,11 +147,8 @@ function renderHome() {
 /* ---------------- TREINO ---------------- */
 const PALETTE = ['#f6d6c8', '#d6e4f6', '#dff3d8', '#f3e6c4', '#e6dcf6', '#f6d8e6'];
 function thumb(id) {
-  const words = EXERCISES[id].en.replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean);
-  const ini = (words[0][0] + (words[1] ? words[1][0] : '')).toUpperCase();
-  const c = PALETTE[[...id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % PALETTE.length];
   const hasV = S.videos[id];
-  return `<button class="thumb" style="background:${c}" data-act="ex" data-id="${id}">${ini}${hasV ? '<span class="play">▶</span>' : ''}</button>`;
+  return `<button class="thumb fig" data-act="ex" data-id="${id}" aria-label="Ver ${esc(EXERCISES[id].name)}">${exThumbSVG(id)}${hasV ? '<span class="play">▶</span>' : ''}</button>`;
 }
 
 function rowHTML(w, id, i, label, alt) {
@@ -455,6 +453,7 @@ async function openExercise(id) {
   }
   const q = encodeURIComponent(`${E.en.replace(/\(.*?\)/g, '')} Jeremy Ethier Built With Science`);
   openSheet(`<h2>${E.name}</h2><div class="en">${E.en}</div>
+    ${exFigHTML(id)}
     ${player}
     <div class="vbtns">
       <button class="pri" id="v-link">🔗 Colar link do YouTube</button>

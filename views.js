@@ -24,9 +24,9 @@ function renderTabs() {
   if (!nav) { nav = document.createElement('nav'); nav.id = 'tabs'; nav.className = 'tabs'; document.body.appendChild(nav); }
   const hide = ['workout', 'session'].includes(view.name);
   nav.classList.toggle('hidden', hide);
-  const cur = { home: 'home', history: 'home', progress: 'progress', exprog: 'progress', body: 'body', cardio: 'cardio', nutri: 'nutri' }[view.name];
-  nav.innerHTML = [['home', '🏋️', 'Treinos'], ['progress', '📊', 'Painel'], ['body', '⚖️', 'Corpo'], ['cardio', '🏃', 'Aeróbico'], ['nutri', '🍽️', 'Dieta']]
-    .map(([v, i, l]) => `<button class="${cur === v ? 'on' : ''}" data-act="tab" data-v="${v}"><span>${i}</span>${l}</button>`).join('');
+  const cur = { home: 'home', history: 'home', progress: 'progress', exprog: 'progress', body: 'body', cardio: 'cardio', nutri: 'nutri', food: 'nutri' }[view.name];
+  nav.innerHTML = [['home', '🏋️', 'Treinos'], ['progress', '📊', 'Painel'], ['body', '⚖️', 'Corpo'], ['cardio', '🏃', 'Aeróbico'], ['food', '🍽️', 'Dieta']]
+    .map(([v, i, l]) => `<button class="${(cur === v || (v === 'food' && cur === 'nutri')) ? 'on' : ''}" data-act="tab" data-v="${v}"><span>${i}</span>${l}</button>`).join('');
 }
 ACTIONS.tab = t => go({ name: t.dataset.v });
 
@@ -261,10 +261,12 @@ ACTIONS.bedit = t => {
 };
 
 /* ---------------- ABA AERÓBICO ---------------- */
+const fmtKm = v => (Math.round(v * 100) / 100).toLocaleString('pt-BR');
 function cardioOn(date) { return DB.all('cardio').filter(r => r.date === date); }
 function cardioSummary(r) {
   const names = (r.types || []).map(k => k === 'outro' ? (r.other || 'Outro') : CARDIO_TYPES.find(t => t[0] === k)?.[1]).filter(Boolean);
-  return `${r.minutes || 0} min${names.length ? ' · ' + names.join(', ') : ''}`;
+  const km = +r.km || 0; const pace = km && r.minutes ? r.minutes / km : 0;
+  return `${r.minutes || 0} min${km ? ' · ' + fmtKm(km) + ' km' + (pace >= 2.5 && pace <= 15 ? ` (${Math.floor(Math.round(pace * 60) / 60)}:${String(Math.round(pace * 60) % 60).padStart(2, '0')}/km)` : '') : ''}${names.length ? ' · ' + names.join(', ') : ''}`;
 }
 function renderCardio() {
   const sow = startOfWeek(); const today = ymd(Date.now());
@@ -290,7 +292,7 @@ function renderCardio() {
     <div class="tiles three">
       <div class="tile"><b>${weekDays}/3</b><span>dias feitos</span></div>
       <div class="tile"><b>${weekMin}</b><span>min na semana</span></div>
-      <div class="tile"><b>${last30.reduce((a, r) => a + (+r.minutes || 0), 0)}</b><span>min em 30 dias</span></div>
+      <div class="tile"><b>${fmtKm(thisWeek.reduce((a, r) => a + (+r.km || 0), 0))}</b><span>km na semana</span></div>
     </div>
     <button class="wide-out" data-act="cedit" data-date="">＋ Registrar em outro dia</button>
     <div class="sec">Minutos por semana</div><div class="panel">${barChart(weeks, { unit: 'min' })}</div>
@@ -305,6 +307,8 @@ ACTIONS.cedit = t => {
     ${date ? '' : `<label>Data<input type="date" id="c-date" class="field" value="${ymd(Date.now())}"></label>`}
     <label>Tempo (minutos)<input id="c-min" class="field" inputmode="numeric" value="${r ? r.minutes : ''}" placeholder="ex. 30"></label>
     <div class="quick">${[15, 20, 30, 40, 45, 60].map(m => `<button data-m="${m}">${m}</button>`).join('')}</div>
+    <label>Distância (km) · opcional<input id="c-km" class="field" inputmode="decimal" value="${r && r.km ? String(r.km).replace('.', ',') : ''}" placeholder="ex. 5,2"></label>
+    <div class="quick km">${[2, 3, 5, 8, 10].map(k => `<button data-k="${k}">${k} km</button>`).join('')}</div>
     <h3>Tipo</h3>
     <div class="checks">${CARDIO_TYPES.map(([k, l, i]) => `<label class="ck"><input type="checkbox" value="${k}" ${types.includes(k) ? 'checked' : ''}><span>${i} ${l}</span></label>`).join('')}</div>
     <input id="c-other" class="field ${types.includes('outro') ? '' : 'hidden'}" placeholder="Qual? (ex. elíptico, escada, caminhada)" value="${esc(r?.other || '')}">
@@ -312,14 +316,16 @@ ACTIONS.cedit = t => {
     <button class="go" id="c-save">${r ? 'Salvar' : '✓ Marcar como feito'}</button>
     ${r ? '<button class="discard" id="c-del">Apagar registro</button>' : ''}`);
   const sh = $('#sheet');
-  sh.querySelectorAll('.quick button').forEach(b => b.onclick = () => { $('#c-min').value = b.dataset.m; });
+  sh.querySelectorAll('.quick button[data-m]').forEach(b => b.onclick = () => { $('#c-min').value = b.dataset.m; });
+  sh.querySelectorAll('.quick button[data-k]').forEach(b => b.onclick = () => { $('#c-km').value = b.dataset.k; });
   sh.querySelector('input[value="outro"]').onchange = e => $('#c-other').classList.toggle('hidden', !e.target.checked);
   $('#c-save').onclick = () => {
     const d = date || $('#c-date').value; const min = parseInt($('#c-min').value, 10);
     const tps = [...sh.querySelectorAll('.checks input:checked')].map(i => i.value);
     if (!d || !min) { toast('Informe o tempo em minutos'); return; }
     if (!tps.length) { toast('Marque pelo menos um tipo'); return; }
-    const row = { date: d, minutes: min, types: tps, other: tps.includes('outro') ? $('#c-other').value : '', note: $('#c-note').value };
+    const km = parseFloat(($('#c-km').value || '').replace(',', '.')) || 0;
+    const row = { date: d, minutes: min, km: km > 0 ? Math.round(km * 100) / 100 : null, types: tps, other: tps.includes('outro') ? $('#c-other').value : '', note: $('#c-note').value };
     if (r) DB.update('cardio', r.id, row); else DB.insert('cardio', row);
     DB.flush(); closeSheet(); toast('Aeróbico registrado'); render();
   };

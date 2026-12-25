@@ -153,7 +153,7 @@ function renderNutri() {
       <p class="foot">As metas se atualizam sozinhas quando você registra peso, % de gordura, treinos e aeróbico. Reavalie a cada 2–3 semanas pela tendência do peso: se o peso não está andando no ritmo esperado do objetivo (acima), ajuste ~150–200 kcal/dia para cima ou para baixo.</p>`;
   }
   app.innerHTML = `
-    <div class="home-h"><div><small>metas pela composição corporal e treino</small><h1>Alimentação</h1></div></div>
+    <div class="home-h"><div><small>metas pela composição corporal e treino</small><h1>Dieta</h1></div></div>
     ${profileForm}
     ${body}
     <div class="sec">Referências</div>
