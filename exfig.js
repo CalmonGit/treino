@@ -10,6 +10,7 @@ const EX_IMG = new Set(['seated_leg_curl', 'barbell_back_squat', 'low_incline_db
   'hanging_leg_raise', 'cable_lateral_raise', 'leg_press_calf_raise', 'db_romanian_deadlift', 'decline_db_press',
   'bulgarian_split_squat', 'barbell_bench_press', 'chest_supported_machine_row', 'behind_body_cable_curl', 'seated_cable_row']);
 // ids com imagem própria em img/ex/<id>.webp (ficha) e <id>-t.webp (miniatura)
+const EX_V = 18; // muda quando alguma imagem é trocada
 const EX_IMG_ALIAS = { squat_progression: 'barbell_back_squat' };
 const exImg = id => { const k = EX_IMG_ALIAS[id] || id; return EX_IMG.has(k) ? k : null; };
 
@@ -45,7 +46,7 @@ function exBox(id, v) {
   return [x, y, size];
 }
 function exThumbSVG(id) {
-  const k = exImg(id); if (k) return `<img src="img/ex/${k}-t.webp" alt="" loading="lazy">`;
+  const k = exImg(id); if (k) return `<img src="img/ex/${k}-t.webp?v=${EX_V}" alt="" loading="lazy">`;
   const v = exSide(id); const [x, y, s] = exBox(id, v); const V = EU.vistas[v];
   return `<span class="eu" style="width:${V.larg / s * 100}%;height:${EU.alt / s * 100}%;left:${-x / s * 100}%;top:${-y / s * 100}%">${euLayers(id, v)}</span>`;
 }
@@ -53,7 +54,7 @@ function exFigHTML(id) {
   const map = MG[id] || {};
   const prim = Object.keys(map).filter(m => map[m] >= 1).map(m => MUSCLES[m]);
   const sec = Object.keys(map).filter(m => map[m] < 1).map(m => MUSCLES[m]);
-  const k = exImg(id); const img = k ? `<img class="exf-img" src="img/ex/${k}.webp" alt="">` : '';
+  const k = exImg(id); const img = k ? `<img class="exf-img" src="img/ex/${k}.webp?v=${EX_V}" alt="">` : '';
   const fig = v => `<span class="eu-full"><span class="eu">${euLayers(id, v)}</span></span>`;
   return `<div class="exfig${img ? ' com-img' : ''}">${img || `<div class="exf-b">${fig('frente')}${fig('costas')}</div>`}
     <div class="exf-l">${prim.length ? `<div><i style="background:#f5502a"></i><span><b>Principal</b>${prim.join(', ')}</span></div>` : ''}${sec.length ? `<div><i style="background:#ffb347"></i><span><b>Ajuda</b>${sec.join(', ')}</span></div>` : ''}</div></div>`;
