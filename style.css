@@ -436,3 +436,7 @@ input,textarea{font:inherit;color:inherit}
 .ft-i.duv input.ft-n{border-color:var(--yel)}
 .ft-x{font-size:20px;color:var(--mut)}
 .quick.km button{font-size:13px}
+
+.exfig.com-img{flex-direction:column;align-items:stretch;padding:8px}
+.exfig.com-img .exf-img{width:100%;height:auto;aspect-ratio:1;border-radius:10px}
+.exfig.com-img .exf-l{flex-direction:row;flex-wrap:wrap;gap:8px 16px;padding:2px 4px}

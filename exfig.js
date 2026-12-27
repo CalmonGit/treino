@@ -6,7 +6,12 @@
    Se existir img/ex/<id>.webp (imagens do Nano Banana), ela entra no lugar.
    ===================================================================== */
 
-const EX_IMG = new Set([]); // ids com imagem própria em img/ex/<id>.webp
+const EX_IMG = new Set(['seated_leg_curl', 'barbell_back_squat', 'low_incline_db_press', 'lat_pulldown', 'seated_leg_extension',
+  'hanging_leg_raise', 'cable_lateral_raise', 'leg_press_calf_raise', 'db_romanian_deadlift', 'decline_db_press',
+  'bulgarian_split_squat', 'barbell_bench_press', 'chest_supported_machine_row', 'behind_body_cable_curl', 'seated_cable_row']);
+// ids com imagem própria em img/ex/<id>.webp (ficha) e <id>-t.webp (miniatura)
+const EX_IMG_ALIAS = { squat_progression: 'barbell_back_squat' };
+const exImg = id => { const k = EX_IMG_ALIAS[id] || id; return EX_IMG.has(k) ? k : null; };
 
 const exCol = w => w >= 1 ? ['#f5502a', .78] : ['#ffb347', .62];
 
@@ -40,7 +45,7 @@ function exBox(id, v) {
   return [x, y, size];
 }
 function exThumbSVG(id) {
-  if (EX_IMG.has(id)) return `<img src="img/ex/${id}.webp" alt="" loading="lazy">`;
+  const k = exImg(id); if (k) return `<img src="img/ex/${k}-t.webp" alt="" loading="lazy">`;
   const v = exSide(id); const [x, y, s] = exBox(id, v); const V = EU.vistas[v];
   return `<span class="eu" style="width:${V.larg / s * 100}%;height:${EU.alt / s * 100}%;left:${-x / s * 100}%;top:${-y / s * 100}%">${euLayers(id, v)}</span>`;
 }
@@ -48,9 +53,9 @@ function exFigHTML(id) {
   const map = MG[id] || {};
   const prim = Object.keys(map).filter(m => map[m] >= 1).map(m => MUSCLES[m]);
   const sec = Object.keys(map).filter(m => map[m] < 1).map(m => MUSCLES[m]);
-  const img = EX_IMG.has(id) ? `<img class="exf-img" src="img/ex/${id}.webp" alt="">` : '';
+  const k = exImg(id); const img = k ? `<img class="exf-img" src="img/ex/${k}.webp" alt="">` : '';
   const fig = v => `<span class="eu-full"><span class="eu">${euLayers(id, v)}</span></span>`;
-  return `<div class="exfig">${img || `<div class="exf-b">${fig('frente')}${fig('costas')}</div>`}
+  return `<div class="exfig${img ? ' com-img' : ''}">${img || `<div class="exf-b">${fig('frente')}${fig('costas')}</div>`}
     <div class="exf-l">${prim.length ? `<div><i style="background:#f5502a"></i><span><b>Principal</b>${prim.join(', ')}</span></div>` : ''}${sec.length ? `<div><i style="background:#ffb347"></i><span><b>Ajuda</b>${sec.join(', ')}</span></div>` : ''}</div></div>`;
 }
 
