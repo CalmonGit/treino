@@ -10,7 +10,7 @@ const EX_IMG = new Set(['seated_leg_curl', 'barbell_back_squat', 'low_incline_db
   'hanging_leg_raise', 'cable_lateral_raise', 'leg_press_calf_raise', 'db_romanian_deadlift', 'decline_db_press',
   'bulgarian_split_squat', 'barbell_bench_press', 'chest_supported_machine_row', 'behind_body_cable_curl', 'seated_cable_row']);
 // ids com imagem própria em img/ex/<id>.webp (ficha) e <id>-t.webp (miniatura)
-const EX_V = 19; // muda quando alguma imagem é trocada
+const EX_V = 20; // muda quando alguma imagem é trocada
 const EX_IMG_ALIAS = { squat_progression: 'barbell_back_squat' };
 const exImg = id => { const k = EX_IMG_ALIAS[id] || id; return EX_IMG.has(k) ? k : null; };
 
