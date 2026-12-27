@@ -240,3 +240,43 @@ function renderProgress() {
     ${progressListHTML()}`;
 }
 ACTIONS.dperiod = t => { dashPeriod = t.dataset.p; render(); };
+
+/* ---------------- mapa miniatura do treino ----------------
+   Na tela do treino: o que aquele treino trabalha, em séries do próprio treino
+   (série auxiliar conta meia). Mesmas cores do Painel, com faixas de um treino só. */
+const HEAT_TREINO = [
+  { min: 0, c: '#5b636e', o: 1, lbl: '0' },
+  { min: 0.01, c: '#ffe08a', o: .5, lbl: '<2' },
+  { min: 2, c: '#ffb347', o: .65, lbl: '2–3' },
+  { min: 3, c: '#ff8a1f', o: .78, lbl: '3–5' },
+  { min: 5, c: '#f5502a', o: .86, lbl: '5–7' },
+  { min: 7, c: '#e01e37', o: .92, lbl: '7+' },
+];
+const heatT = v => [...HEAT_TREINO].reverse().find(h => v >= h.min);
+function workoutMuscles(w) {
+  const res = {}; Object.keys(MUSCLES).forEach(m => res[m] = 0);
+  PROGRAM[w].blocks.forEach((b, i) => {
+    const n = getCount(w, i);
+    (b.superset ? b.items.map(x => x.ex) : [b.ex]).forEach(ex => { const map = MG[ex] || {}; for (const m in map) res[m] += map[m] * n; });
+  });
+  return res;
+}
+function miniMapHTML(w) {
+  const res = workoutMuscles(w);
+  const fechado = localStorage.getItem('treino.miniMapa') === '0';
+  const draw = side => BODY_REG[side].map(([m, sh]) => {
+    const v = res[m], h = heatT(v);
+    return `<g class="mh${v > 0 ? '' : ' zero'}" style="--f:${h.c};--o:${h.o}">${sh}</g>`;
+  }).join('');
+  const fig = side => `<svg viewBox="0 0 250 650"><image href="img/body-${side}.webp" width="250" height="650" class="bm-img"/>${draw(side)}</svg>`;
+  const top = Object.keys(res).filter(m => res[m] > 0).sort((a, b) => res[b] - res[a]);
+  const nome = m => m === 'upperback' ? 'Meio das costas' : MUSCLES[m];
+  const lista = top.slice(0, 6).map(m => `<li><i style="background:${heatT(res[m]).c}"></i><span>${nome(m)}</span><b>${fmtKg(res[m])}</b></li>`).join('');
+  const resto = top.slice(6).map(m => `${nome(m)} ${fmtKg(res[m])}`).join(' · ');
+  return `<div class="minimap${fechado ? ' fechado' : ''}">
+    <button class="mm-top" data-act="minimapa"><span>O que este treino trabalha</span><em>${fechado ? '⌄' : '⌃'}</em></button>
+    <div class="mm-body">
+      <div class="mm-figs">${fig('front')}${fig('back')}</div>
+      <div class="mm-side"><ul>${lista}</ul>${resto ? `<p class="mm-resto">Também: ${resto}</p>` : ""}<small>séries neste treino · auxiliar conta meia</small></div>
+    </div></div>`;
+}
