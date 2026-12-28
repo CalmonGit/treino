@@ -468,13 +468,12 @@ input,textarea{font:inherit;color:inherit}
 .hero-fig{display:flex;gap:8px;align-items:stretch}
 .hero-txt{flex:1;min-width:0;display:flex;flex-direction:column}
 .hero-txt .go{margin-top:auto}
-.hfig{flex:none;width:76px;perspective:400px;display:flex;align-items:center}
-.hf-rot{position:relative;width:76px;height:198px;transform-style:preserve-3d;animation:hfgira 8s ease-in-out infinite}
-.hf-rot svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.hf-rot .hf-back{transform:rotateY(180deg)}
+.hfig{flex:none;width:78px;display:flex;align-items:center}
+.hf-rot{position:relative;width:78px;height:150px}
+.hf-rot svg{position:absolute;display:block}
+.hf-rot .hf-front{left:0;bottom:0;width:52px;height:135px;z-index:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.hf-rot .hf-back{right:0;top:0;width:40px;height:104px;opacity:.6}
 .hfig .mh *{filter:url(#hf-soft)}
-@keyframes hfgira{0%,38%{transform:rotateY(0)}50%,88%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
-@media (prefers-reduced-motion:reduce){.hf-rot{animation:none}}
 .inst-card{cursor:pointer}
 .inst-card .wletter{background:none;overflow:hidden;padding:0}
 .inst-card .wletter img{width:46px;height:46px;border-radius:12px;display:block}
