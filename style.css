@@ -517,3 +517,7 @@ input,textarea{font:inherit;color:inherit}
 .rest-pop{background:rgba(8,11,15,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .rest-pop .rp-box{background:#1d3a28;opacity:1}
 .rest-pop.on{transition:opacity .12s}
+/* aviso em azul */
+.rest-pop .rp-box{background:#16264a;border-color:var(--blue)}
+.rest-pop span{color:#cddbf7}
+.rest-pop .rp-ok{background:var(--blue);color:#fff}
