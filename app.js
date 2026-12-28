@@ -245,9 +245,9 @@ setInterval(() => { tickClock(); tickRest(); }, 250);
 
 /* ---------------- descanso ---------------- */
 let rest = null; // {end, total}
-function startRest(sec) {
+function startRest(sec, ctx = null) {
   unlockAudio();
-  rest = { end: Date.now() + sec * 1000, beeped: false };
+  rest = { end: Date.now() + sec * 1000, beeped: false, ctx };
   $('#rest-pop')?.classList.remove('on');
   $('#restbar').classList.remove('hidden', 'end');
   tickRest();
@@ -263,19 +263,30 @@ function tickRest() {
     rest.beeped = true; $('#restbar').classList.add('end');
     beep(880, .18); setTimeout(() => beep(880, .18), 250); setTimeout(() => beep(1175, .35), 500);
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    restDonePop(rest.end);
+    restDonePop(rest.end, rest.ctx);
   }
   if (left <= -8) stopRest();
 }
 
 /* aviso grande de fim do descanso (aparece também no modo silencioso) */
-function restDonePop(fim = Date.now()) {
+function restDonePop(fim = Date.now(), ctx = null) {
   let el = $('#rest-pop');
   if (!el) { el = document.createElement('div'); el.id = 'rest-pop'; el.className = 'rest-pop'; el.setAttribute('role', 'alert'); document.body.appendChild(el); el.onclick = () => el.classList.remove('on'); }
-  let prox = '';
+  const nm = id => EXERCISES[id].name.split(' (')[0];
+  let ex = '', info = 'Hora da próxima série';
   const a = S.active;
-  if (a) { const id = exercisesOf(a.w).find(x => !exDone(a.w, x)); if (id) prox = EXERCISES[id].name.split(' (')[0]; }
-  el.innerHTML = `<div class="rp-box"><div class="rp-ico">⏱</div><b>Descanso acabou!</b><em class="rp-hora">Acabou às ${new Date(fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}<br><i class="rp-passou"></i></em><span>${prox ? 'Próxima série: ' + prox : 'Hora da próxima série'}</span><button class="rp-ok">OK</button></div>`;
+  if (a && ctx && a.w === ctx.w && PROGRAM[ctx.w].blocks[ctx.bi]) {
+    const b = PROGRAM[ctx.w].blocks[ctx.bi], ids = b.superset ? b.items.map(x => x.ex) : [b.ex];
+    ex = ids.map(nm).join(' + ');
+    const sets = a.sets[exKey(ctx.w, ids[ids.length - 1])] || [];
+    const feitas = sets.filter(x => x.done).length, total = sets.length, un = b.superset ? 'rodadas' : 'séries';
+    if (ids.every(id => exDone(ctx.w, id))) {
+      const prox = exercisesOf(ctx.w).find(x => !exDone(ctx.w, x));
+      const qt = `<b class="rp-qt">${feitas} de ${total} ${un} feitas ✓</b>`;
+      info = qt + (prox ? `Próximo exercício: <b class="rp-prox">${nm(prox)}</b>` : 'Essa foi a última série do treino. Toque em Finalizar.');
+    } else info = `<b class="rp-qt">${feitas} de ${total} ${un} feitas</b>Próxima: ${b.superset ? 'rodada' : 'série'} ${Math.min(feitas + 1, total)}`;
+  } else if (a) { const id = exercisesOf(a.w).find(x => !exDone(a.w, x)); if (id) info = `Próximo: ${nm(id)}`; }
+  el.innerHTML = `<div class="rp-box"><div class="rp-ico">⏱</div><b>Descanso acabou!</b><em class="rp-hora">Acabou às ${new Date(fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}<br><i class="rp-passou"></i></em>${ex ? `<div class="rp-ex">${ex}</div>` : ''}<span>${info}</span><button class="rp-ok">OK</button></div>`;
   el.classList.add('on');
   // tempo que já passou desde o fim, contando ao vivo até tocar em OK
   const passou = () => { const s = Math.max(0, Math.floor((Date.now() - fim) / 1000)); const p = el.querySelector('.rp-passou'); if (p) p.textContent = `há ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -340,7 +351,7 @@ const ACTIONS = {
       // descanso: em supersérie só depois do último exercício da rodada
       const bi = +row.closest('.card').dataset.block; const b = PROGRAM[w].blocks[bi];
       const lastInRound = !b.superset || b.items[b.items.length - 1].ex === id;
-      if (lastInRound) startRest(getRest(w, bi));
+      if (lastInRound) startRest(getRest(w, bi), { w, bi });
     } else set.done = false;
     saveNow();
     if (fresh) { render(); return; }

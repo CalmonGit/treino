@@ -511,3 +511,6 @@ input,textarea{font:inherit;color:inherit}
 @keyframes rp-pulse{50%{transform:scale(1.04)}}
 .rest-pop .rp-hora{display:block;font-style:normal;font-size:15px;font-weight:600;color:#fff;opacity:.85;margin:-2px 0 8px}
 .rest-pop .rp-passou{font-style:normal;font-size:22px;font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums}
+.rest-pop .rp-ex{font-size:18px;font-weight:700;color:#fff;margin:4px 0 4px}
+.rest-pop .rp-prox{display:block;font-size:20px;margin-top:4px;color:#fff}
+.rest-pop .rp-qt{display:block;font-size:20px;color:var(--yel);margin:2px 0 6px;font-variant-numeric:tabular-nums}
