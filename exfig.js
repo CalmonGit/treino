@@ -6,14 +6,14 @@
    Se existir img/ex/<id>.webp (imagens do Nano Banana), ela entra no lugar.
    ===================================================================== */
 
-const EX_IMG = new Set(['flat_db_press', 'seated_db_shoulder_press', 'barbell_hip_thrust', 'db_chest_supported_row', 'db_preacher_curl', 'cable_pushdown', 'barbell_deadlift', 'seated_leg_curl', 'barbell_back_squat', 'low_incline_db_press', 'lat_pulldown', 'seated_leg_extension',
+const EX_IMG = new Set(['barbell_back_squat_progression', 'low_incline_barbell_press', 'flat_db_press', 'seated_db_shoulder_press', 'barbell_hip_thrust', 'db_chest_supported_row', 'db_preacher_curl', 'cable_pushdown', 'barbell_deadlift', 'seated_leg_curl', 'barbell_back_squat', 'low_incline_db_press', 'lat_pulldown', 'seated_leg_extension',
   'hanging_leg_raise', 'cable_lateral_raise', 'leg_press_calf_raise', 'db_romanian_deadlift', 'decline_db_press',
   'bulgarian_split_squat', 'barbell_bench_press', 'chest_supported_machine_row', 'behind_body_cable_curl', 'seated_cable_row',
   'bird_dog', 'pull_up', 'dead_bug', 'reverse_crunch', 'hyperextension', 'single_leg_calf_raise', 'sissy_squat', 'lu_raise',
   'cable_fly_mid', 'lying_leg_curl']);
 // ids com imagem própria em img/ex/<id>.webp (ficha) e <id>-t.webp (miniatura)
-const EX_V = 23; // muda quando alguma imagem é trocada
-const EX_IMG_ALIAS = { squat_progression: 'barbell_back_squat', barbell_back_squat_progression: 'barbell_back_squat' };
+const EX_V = 24; // muda quando alguma imagem é trocada
+const EX_IMG_ALIAS = { squat_progression: 'barbell_back_squat' };
 const exImg = id => { const k = EX_IMG_ALIAS[id] || id; return EX_IMG.has(k) ? k : null; };
 
 const exCol = w => w >= 1 ? ['#f5502a', .78] : ['#ffb347', .62];
