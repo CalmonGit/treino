@@ -313,6 +313,6 @@ function overviewHTML(hoje) {
   const svg = (res, side) => `<svg viewBox="0 0 250 650"><image href="img/body-${side}.webp" width="250" height="650"/>${BODY_REG[side].map(([m, sh]) => { const v = res[m], h = heatT(v);
     return `<g class="mh${v > 0 ? '' : ' zero'}" style="--f:${h.c};--o:${h.o}">${sh}</g>`; }).join('')}</svg>`;
   const cards = Object.keys(PROGRAM).map(w => { const res = workoutMuscles(w);
-    return `<button class="ov-card${w === hoje ? ' hoje' : ''}" data-act="open" data-w="${w}"><small>${PROGRAM[w].subtitle.split(" (")[0]}</small><div class="ov-figs">${svg(res, 'front')}${svg(res, 'back')}</div><b>${w}</b><span>~${workoutTime(w).est} min</span></button>`; }).join('');
+    return `<button class="ov-card${w === hoje ? ' hoje' : ''}" data-act="open" data-w="${w}"><div class="ov-figs">${svg(res, 'front')}${svg(res, 'back')}</div><b>${w}</b><span>~${workoutTime(w).est} min</span></button>`; }).join('');
   return `<div class="ov"><svg width="0" height="0" style="position:absolute"><filter id="ov-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></svg>${cards}</div>`;
 }

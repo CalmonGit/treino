@@ -135,12 +135,12 @@ function renderHome() {
     <div class="home-h"><div><small>${today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>Treinos</h1></div>
       <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
     ${weekStripHTML()}
+    <div class="sec">Programa · ABC full body + D extra</div>
     ${overviewHTML(S.active ? S.active.w : heroW)}
     ${hero}
     ${homeInstallCard()}
     ${homeBackupCard()}
     ${homeCardioCard()}
-    <div class="sec">Programa · ABC full body + D extra</div>
     ${cards}
     <div class="links"><button data-act="history">🗓️ Histórico</button><button data-act="backup">💾 Backup</button></div>
     <p style="color:var(--mut2);font-size:12px;text-align:center;margin:6px 20px">Dias: ${sched} (domingo opcional). A sequência A→B→C continua de onde você parou.</p>`;

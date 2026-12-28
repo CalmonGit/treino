@@ -490,4 +490,3 @@ input,textarea{font:inherit;color:inherit}
 .ov .mh *{filter:url(#ov-soft)}
 .ov-card b{font-size:18px;line-height:1.1}
 .ov-card span{font-size:11px;color:var(--mut)}
-.ov-card small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);margin-bottom:4px;white-space:nowrap}
