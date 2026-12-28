@@ -514,3 +514,6 @@ input,textarea{font:inherit;color:inherit}
 .rest-pop .rp-ex{font-size:18px;font-weight:700;color:#fff;margin:4px 0 4px}
 .rest-pop .rp-prox{display:block;font-size:20px;margin-top:4px;color:#fff}
 .rest-pop .rp-qt{display:block;font-size:20px;color:var(--yel);margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.rest-pop{background:rgba(8,11,15,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rest-pop .rp-box{background:#1d3a28;opacity:1}
+.rest-pop.on{transition:opacity .12s}
