@@ -532,3 +532,25 @@ ACTIONS.instalar = () => openSheet(`<h3 class="inst-h">Instalar no celular</h3>
   <div class="inst-sec">Android (Chrome)</div>
   <ol class="inst-ol"><li>Toque no menu <b>⋮</b>.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>`);
 ACTIONS['instalar-x'] = () => { localStorage.setItem('treino.instalar', '0'); render(); };
+
+/* ---------------- arrastar da borda esquerda para voltar (como nos apps do iPhone) ---------------- */
+(() => {
+  let sx = 0, sy = 0, on = false, dx = 0;
+  const ind = document.createElement('div'); ind.className = 'swipe-back'; ind.textContent = '‹'; document.body.appendChild(ind);
+  const alvo = () => {
+    if (!$('#sheet').classList.contains('hidden')) return () => closeSheet();
+    const b = app.querySelector('.top .back'); return b ? () => b.click() : null;
+  };
+  const reset = () => { on = false; ind.style.transform = ''; ind.style.opacity = 0; };
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0]; if (e.touches.length !== 1 || t.clientX > 28 || e.target.closest?.('[data-swipe]') || !alvo()) return;
+    sx = t.clientX; sy = t.clientY; dx = 0; on = true;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!on) return; const t = e.touches[0]; dx = t.clientX - sx; const dy = Math.abs(t.clientY - sy);
+    if (dy > 40 && dy > dx) return reset();
+    if (dx > 10) { e.preventDefault(); const p = Math.min(dx, 120); ind.style.opacity = Math.min(1, p / 80); ind.style.transform = `translate(${p * .6}px,-50%)`; ind.classList.toggle('pronto', dx > 80); }
+  }, { passive: false });
+  document.addEventListener('touchend', () => { if (!on) return; const fn = dx > 80 ? alvo() : null; reset(); if (fn) fn(); }, { passive: true });
+  document.addEventListener('touchcancel', reset, { passive: true });
+})();
