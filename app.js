@@ -248,6 +248,7 @@ let rest = null; // {end, total}
 function startRest(sec) {
   unlockAudio();
   rest = { end: Date.now() + sec * 1000, beeped: false };
+  $('#rest-pop')?.classList.remove('on');
   $('#restbar').classList.remove('hidden', 'end');
   tickRest();
 }
@@ -262,8 +263,23 @@ function tickRest() {
     rest.beeped = true; $('#restbar').classList.add('end');
     beep(880, .18); setTimeout(() => beep(880, .18), 250); setTimeout(() => beep(1175, .35), 500);
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    restDonePop(rest.end);
   }
   if (left <= -8) stopRest();
+}
+
+/* aviso grande de fim do descanso (aparece também no modo silencioso) */
+function restDonePop(fim = Date.now()) {
+  let el = $('#rest-pop');
+  if (!el) { el = document.createElement('div'); el.id = 'rest-pop'; el.className = 'rest-pop'; el.setAttribute('role', 'alert'); document.body.appendChild(el); el.onclick = () => el.classList.remove('on'); }
+  let prox = '';
+  const a = S.active;
+  if (a) { const id = exercisesOf(a.w).find(x => !exDone(a.w, x)); if (id) prox = EXERCISES[id].name.split(' (')[0]; }
+  el.innerHTML = `<div class="rp-box"><div class="rp-ico">⏱</div><b>Descanso acabou!</b><em class="rp-hora">Acabou às ${new Date(fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}<br><i class="rp-passou"></i></em><span>${prox ? 'Próxima série: ' + prox : 'Hora da próxima série'}</span><button class="rp-ok">OK</button></div>`;
+  el.classList.add('on');
+  // tempo que já passou desde o fim, contando ao vivo até tocar em OK
+  const passou = () => { const s = Math.max(0, Math.floor((Date.now() - fim) / 1000)); const p = el.querySelector('.rp-passou'); if (p) p.textContent = `há ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  passou(); clearInterval(el._t); el._t = setInterval(() => { if (!el.classList.contains('on')) return clearInterval(el._t); passou(); }, 1000);
 }
 
 /* som (Web Audio) */
