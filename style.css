@@ -482,3 +482,11 @@ input,textarea{font:inherit;color:inherit}
 .inst-nota{margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.4}
 .inst-sec{color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin:12px 0 4px}
 .inst-ol{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
+.ov{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 12px 2px}
+.ov-card{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 7px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--txt)}
+.ov-card.hoje{border-color:var(--blue);box-shadow:0 0 0 2px rgba(76,141,255,.22)}
+.ov-figs{display:flex;gap:1px;margin-bottom:3px}
+.ov-figs svg{width:28px;height:73px;display:block}
+.ov .mh *{filter:url(#ov-soft)}
+.ov-card b{font-size:18px;line-height:1.1}
+.ov-card span{font-size:11px;color:var(--mut)}

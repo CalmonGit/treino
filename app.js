@@ -111,7 +111,7 @@ function fmtDur(ms) { const m = Math.round(ms / 60000); return m >= 60 ? `${Math
 
 function renderHome() {
   const today = new Date();
-  let hero;
+  let hero, heroW;
   if (S.active) {
     const a = S.active; const [d, t] = progress(a.w);
     hero = `<div class="hero"><small>EM ANDAMENTO</small><h2>${PROGRAM[a.w].title}</h2><p>${fmtDur(Date.now() - a.start)} · ${d}/${t} exercícios</p><button class="go" data-act="open" data-w="${a.w}">Continuar treino</button></div>`;
@@ -121,7 +121,7 @@ function renderHome() {
     if (plan === 'D') { w = 'D'; label = 'HOJE · EXTRA (SE QUISER)'; }
     else if (plan) { w = nextInRotation(); label = 'TREINO DE HOJE'; }
     else { w = nextInRotation(); label = 'PRÓXIMO TREINO · HOJE É DESCANSO'; }
-    const n = exercisesOf(w).length;
+    const n = exercisesOf(w).length; heroW = w;
     hero = `<div class="hero hero-fig"><div class="hero-txt"><small>${label}</small><h2>${PROGRAM[w].title}</h2><p>${PROGRAM[w].subtitle} · ${n} exercícios · ~${workoutTime(w).est} min</p><button class="go" data-act="open" data-w="${w}">Abrir treino</button></div>${heroFigHTML(w)}</div>`;
   }
   const cards = Object.keys(PROGRAM).map(w => {
@@ -135,6 +135,7 @@ function renderHome() {
     <div class="home-h"><div><small>${today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>Treinos</h1></div>
       <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
     ${weekStripHTML()}
+    ${overviewHTML(S.active ? S.active.w : heroW)}
     ${hero}
     ${homeInstallCard()}
     ${homeBackupCard()}
