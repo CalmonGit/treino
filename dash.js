@@ -35,25 +35,31 @@ function streaks() {
 }
 
 /* ---------------- volume por músculo ---------------- */
-function muscleStats(start) {
+// comD: soma o treino D (extra). dSets/perWeekD guardam só a parte do D, para comparar com e sem
+const painelComD = () => localStorage.getItem('treino.painelD') === '1';
+function muscleStats(start, comD = painelComD()) {
   const sets = DB.where('sets', r => !r.baseline && r.date >= start);
-  const res = {}; Object.keys(MUSCLES).forEach(m => res[m] = { sets: 0, vol: 0 });
+  const res = {}; Object.keys(MUSCLES).forEach(m => res[m] = { sets: 0, vol: 0, dSets: 0 });
   sets.forEach(r => {
-    const map = MG[r.exercise] || {};
-    for (const m in map) { res[m].sets += map[m]; res[m].vol += map[m] * (r.kg || 0) * (r.reps || 0); }
+    const map = MG[r.exercise] || {}, isD = r.workout === 'D';
+    if (isD && !comD) { for (const m in map) res[m].dSets += map[m]; return; }
+    for (const m in map) { res[m].sets += map[m]; res[m].vol += map[m] * (r.kg || 0) * (r.reps || 0); if (isD) res[m].dSets += map[m]; }
   });
   const first = sets.length ? Math.min(...sets.map(r => r.date)) : null;
   let planned = false, weeks = spanWeeks(start, first);
   if (!sets.length) {
     // sem treinos no período: mostra o que o programa prevê numa semana (A+B+C)
     planned = true; weeks = 1;
-    ['A', 'B', 'C'].forEach(w => PROGRAM[w].blocks.forEach((b, i) => {
+    ['A', 'B', 'C', 'D'].forEach(w => PROGRAM[w].blocks.forEach((b, i) => {
       const n = getCount(w, i);
-      (b.superset ? b.items.map(x => x.ex) : [b.ex]).forEach(ex => { const map = MG[ex] || {}; for (const m in map) res[m].sets += map[m] * n; });
+      (b.superset ? b.items.map(x => x.ex) : [b.ex]).forEach(ex => { const map = MG[ex] || {}; for (const m in map) {
+        if (w === 'D') res[m].dSets += map[m] * n;
+        if (w !== 'D' || comD) res[m].sets += map[m] * n;
+      } });
     }));
   }
-  for (const m in res) { res[m].perWeek = res[m].sets / weeks; res[m].volWeek = res[m].vol / weeks; }
-  return { res, planned, weeks };
+  for (const m in res) { res[m].perWeek = res[m].sets / weeks; res[m].volWeek = res[m].vol / weeks; res[m].perWeekD = res[m].dSets / weeks; }
+  return { res, planned, weeks, comD };
 }
 
 /* escala de "calor" (amarelo-claro → laranja → vermelho), como os mapas de músculo dos apps de treino.
@@ -179,7 +185,7 @@ function renderProgress() {
   const carDays = new Set(carP.map(r => r.date)).size / spanWeeks(start, firstCar);
 
   const prs = prsSince(start);
-  const { res, planned } = muscleStats(start); window.__dashMuscles = res;
+  const { res, planned, comD } = muscleStats(start); window.__dashMuscles = res;
   const mRank = Object.keys(MUSCLES).map(m => ({ m, ...res[m] })).sort((a, b) => b.perWeek - a.perWeek);
   const maxM = Math.max(1, ...mRank.map(x => x.perWeek));
   const loads = loadRanking();
@@ -216,16 +222,18 @@ function renderProgress() {
     <div class="panel">${barChart(freq, { unit: 'treinos', goal: 3 })}</div>
 
     <div class="sec">Músculos trabalhados ${planned ? '· plano semanal' : ''}</div>
+    <div class="chips dchips"><button class="${comD ? '' : 'on'}" data-act="painelD" data-v="0">Sem o D</button><button class="${comD ? 'on' : ''}" data-act="painelD" data-v="1">Com o D</button><span>vale para o mapa e o ranking</span></div>
     <div class="panel">
-      ${planned ? '<p class="note">Nenhum treino registrado no período. O mapa mostra o que o programa A+B+C prevê numa semana.</p>' : ''}
+      ${planned ? `<p class="note">Nenhum treino registrado no período. O mapa mostra o que o programa ${comD ? 'A+B+C+D' : 'A+B+C'} prevê numa semana.</p>` : ''}
       ${bodyMap(res)}
       <p class="note">Toque num músculo para ver o número. Séries auxiliares contam meia série. Para crescer, uma referência comum é de 10 a 20 séries por músculo por semana.</p>
     </div>
 
     <div class="sec">Ranking de músculos · séries por semana</div>
     <div class="panel">
-      ${mRank.map((x, i) => `<div class="mrow ${i >= mRank.length - 3 ? 'low' : ''}"><span>${MUSCLES[x.m]}</span><div><i style="width:${x.perWeek / maxM * 100}%;background:${heat(x.perWeek)}"></i></div><b>${fmtKg(x.perWeek)}</b></div>`).join('')}
-      <p class="note">Os 3 marcados com ↓ são os menos trabalhados.</p>
+      ${mRank.map((x, i) => { const d = comD ? x.perWeekD : 0, base = x.perWeek - d;
+        return `<div class="mrow ${i >= mRank.length - 3 ? 'low' : ''}"><span>${MUSCLES[x.m]}</span><div><i style="width:${base / maxM * 100}%;background:${heat(x.perWeek)}"></i>${d ? `<i class="dpart" style="width:${d / maxM * 100}%;--c:${heat(x.perWeek)}"></i>` : ''}</div><b>${fmtKg(x.perWeek)}${d ? `<em>+${fmtKg(d)}</em>` : ''}</b></div>`; }).join('')}
+      <p class="note">Os 3 marcados com ↓ são os menos trabalhados.${comD ? ' A parte listrada e o número “+” são o que o treino D acrescenta.' : ' Toque em “Com o D” para ver quanto o treino D acrescenta.'}</p>
     </div>
 
     <div class="two-col">
@@ -240,6 +248,7 @@ function renderProgress() {
     ${progressListHTML()}`;
 }
 ACTIONS.dperiod = t => { dashPeriod = t.dataset.p; render(); };
+ACTIONS.painelD = t => { localStorage.setItem('treino.painelD', t.dataset.v); const y = scrollY; render(); scrollTo(0, y); };
 
 /* ---------------- mapa miniatura do treino ----------------
    Na tela do treino: o que aquele treino trabalha, em séries do próprio treino
