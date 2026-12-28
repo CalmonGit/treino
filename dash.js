@@ -261,6 +261,18 @@ function workoutMuscles(w) {
   });
   return res;
 }
+// tempo estimado: ~40 s por série de cada exercício + descanso; usa a média real se já houver treinos salvos
+function workoutTime(w) {
+  let sec = 0, series = 0;
+  PROGRAM[w].blocks.forEach((b, i) => {
+    const n = getCount(w, i), r = getRest(w, i), k = b.superset ? b.items.length : 1;
+    sec += n * (k * 40 + r); series += n * k;
+  });
+  const reais = realSessions().filter(x => x.workout === w && x.end - x.start > 10 * 60e3 && x.end - x.start < 3 * 3600e3)
+    .sort((a, b) => b.start - a.start).slice(0, 5);
+  const media = reais.length ? reais.reduce((t, x) => t + (x.end - x.start), 0) / reais.length : null;
+  return { est: Math.round(sec / 60 / 5) * 5, media, n: reais.length, series };
+}
 function miniMapHTML(w) {
   const res = workoutMuscles(w);
   const fechado = localStorage.getItem('treino.miniMapa') === '0';
@@ -270,13 +282,19 @@ function miniMapHTML(w) {
   }).join('');
   const fig = side => `<svg viewBox="0 0 250 650"><image href="img/body-${side}.webp" width="250" height="650" class="bm-img"/>${draw(side)}</svg>`;
   const top = Object.keys(res).filter(m => res[m] > 0).sort((a, b) => res[b] - res[a]);
-  const nome = m => m === 'upperback' ? 'Meio das costas' : MUSCLES[m];
-  const lista = top.slice(0, 6).map(m => `<li><i style="background:${heatT(res[m]).c}"></i><span>${nome(m)}</span><b>${fmtKg(res[m])}</b></li>`).join('');
-  const resto = top.slice(6).map(m => `${nome(m)} ${fmtKg(res[m])}`).join(' · ');
+  const total = top.reduce((t, m) => t + res[m], 0) || 1, max = res[top[0]] || 1;
+  const nome = m => ({ upperback: 'Meio das costas', hamstrings: 'Posteriores' })[m] || MUSCLES[m];
+  const lista = top.map(m => { const h = heatT(res[m]), pct = Math.round(res[m] / total * 100);
+    return `<li><i style="background:${h.c}"></i><span>${nome(m)}</span><b>${fmtKg(res[m])}<em>${pct}%</em></b><u><s style="width:${res[m] / max * 100}%;background:${h.c}"></s></u></li>`; }).join('');
+  const t = workoutTime(w);
+  const tempo = `⏱ ~${t.est} min estimado${t.media ? ` · média real ${fmtDur(t.media)}` : ''} · ${t.series} séries`;
   return `<div class="minimap${fechado ? ' fechado' : ''}">
+    <svg width="0" height="0" style="position:absolute"><filter id="mm-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></svg>
     <button class="mm-top" data-act="minimapa"><span>O que este treino trabalha</span><em>${fechado ? '⌄' : '⌃'}</em></button>
     <div class="mm-body">
+      <p class="mm-tempo">${tempo}</p>
       <div class="mm-figs">${fig('front')}${fig('back')}</div>
-      <div class="mm-side"><ul>${lista}</ul>${resto ? `<p class="mm-resto">Também: ${resto}</p>` : ""}<small>séries neste treino · auxiliar conta meia</small></div>
+      <div class="mm-side"><ul>${lista}</ul><small>nº de séries e % do total · auxiliar conta meia</small></div>
+      <div class="mm-leg">${HEAT_TREINO.slice(1).map(h => `<span><i style="background:${h.c}"></i>${h.lbl}</span>`).join('')}<em>séries neste treino</em></div>
     </div></div>`;
 }
