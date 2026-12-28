@@ -122,7 +122,7 @@ function renderHome() {
     else if (plan) { w = nextInRotation(); label = 'TREINO DE HOJE'; }
     else { w = nextInRotation(); label = 'PRÓXIMO TREINO · HOJE É DESCANSO'; }
     const n = exercisesOf(w).length;
-    hero = `<div class="hero"><small>${label}</small><h2>${PROGRAM[w].title}</h2><p>${PROGRAM[w].subtitle} · ${n} exercícios</p><button class="go" data-act="open" data-w="${w}">Abrir treino</button></div>`;
+    hero = `<div class="hero hero-fig"><div class="hero-txt"><small>${label}</small><h2>${PROGRAM[w].title}</h2><p>${PROGRAM[w].subtitle} · ${n} exercícios · ~${workoutTime(w).est} min</p><button class="go" data-act="open" data-w="${w}">Abrir treino</button></div>${heroFigHTML(w)}</div>`;
   }
   const cards = Object.keys(PROGRAM).map(w => {
     const ids = exercisesOf(w);
@@ -136,6 +136,7 @@ function renderHome() {
       <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
     ${weekStripHTML()}
     ${hero}
+    ${homeInstallCard()}
     ${homeBackupCard()}
     ${homeCardioCard()}
     <div class="sec">Programa · ABC full body + D extra</div>
@@ -516,3 +517,17 @@ function download(name, text, type = 'application/json') {
 }
 
 /* ---------------- início ---------------- */
+
+/* ---------------- instalar no celular ---------------- */
+const isInstalled = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function homeInstallCard() {
+  if (isInstalled() || localStorage.getItem('treino.instalar') === '0') return '';
+  return `<div class="wcard inst-card" data-act="instalar" role="button"><div class="wletter"><img src="icons/icon-192.png" alt=""></div><div class="info"><b>Instale o app no celular</b><span>Não ocupa espaço · abre em tela cheia</span></div><button class="inst-x" data-act="instalar-x" aria-label="Dispensar">✕</button></div>`;
+}
+ACTIONS.instalar = () => openSheet(`<h3 class="inst-h">Instalar no celular</h3>
+  <p class="inst-nota">Não ocupa espaço: é um atalho para o site, mas abre como app, em tela cheia e sem internet.</p>
+  <div class="inst-sec">iPhone (Safari)</div>
+  <ol class="inst-ol"><li>Abra este endereço no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e confirme.</li><li>Abra pelo ícone novo.</li></ol>
+  <div class="inst-sec">Android (Chrome)</div>
+  <ol class="inst-ol"><li>Toque no menu <b>⋮</b>.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>`);
+ACTIONS['instalar-x'] = () => { localStorage.setItem('treino.instalar', '0'); render(); };

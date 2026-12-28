@@ -298,3 +298,12 @@ function miniMapHTML(w) {
       <div class="mm-leg">${HEAT_TREINO.slice(1).map(h => `<span><i style="background:${h.c}"></i>${h.lbl}</span>`).join('')}<em>séries neste treino</em></div>
     </div></div>`;
 }
+
+// bonequinho do treino do dia: frente e costas, girando
+function heroFigHTML(w) {
+  const res = workoutMuscles(w);
+  const draw = side => BODY_REG[side].map(([m, sh]) => { const v = res[m], h = heatT(v);
+    return `<g class="mh${v > 0 ? '' : ' zero'}" style="--f:${h.c};--o:${h.o}">${sh}</g>`; }).join('');
+  const fig = side => `<svg class="hf-${side}" viewBox="0 0 250 650"><image href="img/body-${side}.webp" width="250" height="650"/>${draw(side)}</svg>`;
+  return `<div class="hfig" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><filter id="hf-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></svg><div class="hf-rot">${fig('front')}${fig('back')}</div></div>`;
+}
