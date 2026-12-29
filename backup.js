@@ -96,11 +96,11 @@ ACTIONS['bk-restore'] = () => {
       const when = o.exportedAt ? new Date(o.exportedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'data desconhecida';
       if (!confirm(`Restaurar o backup de ${when}?\n\n${bkCountTxt(bkCounts(o.db || {}))}\n\nOs dados atuais deste aparelho serão substituídos (dá para desfazer depois).`)) return;
       bkSet({ undo: { at: Date.now(), app: S, db: DB.dump() } });
-      S = Object.assign(blank(), o.app); DB.load(o.db || {});
+      S = Object.assign(blank(), o.app); applyProg(); DB.load(o.db || {});
     } else if (o.history || o.last) { // formato antigo
       if (!confirm('Restaurar este backup antigo? Os dados atuais serão substituídos.')) return;
       bkSet({ undo: { at: Date.now(), app: S, db: DB.dump() } });
-      S = Object.assign(blank(), o); DB.reset();
+      S = Object.assign(blank(), o); applyProg(); DB.reset();
     } else if (Object.values(o).every(v => v && v.type)) { // só links de vídeo
       Object.assign(S.videos, o);
     } else return toast('Esse arquivo não é um backup do app');
@@ -111,5 +111,5 @@ ACTIONS['bk-restore'] = () => {
 ACTIONS['bk-undo'] = () => {
   const u = bkInfo().undo; if (!u) return;
   if (!confirm('Voltar aos dados de antes da última restauração?')) return;
-  S = Object.assign(blank(), u.app); DB.load(u.db); saveNow(); bkSet({ undo: null }); toast('Restauração desfeita'); render();
+  S = Object.assign(blank(), u.app); applyProg(); DB.load(u.db); saveNow(); bkSet({ undo: null }); toast('Restauração desfeita'); render();
 };

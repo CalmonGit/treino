@@ -19,7 +19,7 @@ function spanWeeks(start, firstT) {
 }
 
 /* ---------------- sequência sem falhas ---------------- */
-function requiredDay(d) { const w = S.schedule[d.getDay()]; return !!w && w !== 'D'; } // domingo (D) é opcional
+function requiredDay(d) { const w = S.schedule[d.getDay()]; return !!w && w !== EXTRA; } // domingo (D) é opcional
 function streaks() {
   const ses = realSessions(); if (!ses.length) return { cur: 0, best: 0, missed4: 0 };
   const days = new Set(ses.map(s => ymd(s.start)));
@@ -41,7 +41,7 @@ function muscleStats(start, comD = painelComD()) {
   const sets = DB.where('sets', r => !r.baseline && r.date >= start);
   const res = {}; Object.keys(MUSCLES).forEach(m => res[m] = { sets: 0, vol: 0, dSets: 0 });
   sets.forEach(r => {
-    const map = MG[r.exercise] || {}, isD = r.workout === 'D';
+    const map = MG[r.exercise] || {}, isD = r.workout === EXTRA;
     if (isD && !comD) { for (const m in map) res[m].dSets += map[m]; return; }
     for (const m in map) { res[m].sets += map[m]; res[m].vol += map[m] * (r.kg || 0) * (r.reps || 0); if (isD) res[m].dSets += map[m]; }
   });
@@ -50,11 +50,11 @@ function muscleStats(start, comD = painelComD()) {
   if (!sets.length) {
     // sem treinos no período: mostra o que o programa prevê numa semana (A+B+C)
     planned = true; weeks = 1;
-    ['A', 'B', 'C', 'D'].forEach(w => PROGRAM[w].blocks.forEach((b, i) => {
+    Object.keys(PROGRAM).forEach(w => PROGRAM[w].blocks.forEach((b, i) => {
       const n = getCount(w, i);
       (b.superset ? b.items.map(x => x.ex) : [b.ex]).forEach(ex => { const map = MG[ex] || {}; for (const m in map) {
-        if (w === 'D') res[m].dSets += map[m] * n;
-        if (w !== 'D' || comD) res[m].sets += map[m] * n;
+        if (w === EXTRA) res[m].dSets += map[m] * n;
+        if (w !== EXTRA || comD) res[m].sets += map[m] * n;
       } });
     }));
   }
@@ -222,9 +222,9 @@ function renderProgress() {
     <div class="panel">${barChart(freq, { unit: 'treinos', goal: 3 })}</div>
 
     <div class="sec">Músculos trabalhados ${planned ? '· plano semanal' : ''}</div>
-    <div class="chips dchips"><button class="${comD ? '' : 'on'}" data-act="painelD" data-v="0">Sem o D</button><button class="${comD ? 'on' : ''}" data-act="painelD" data-v="1">Com o D</button><span>vale para o mapa e o ranking</span></div>
+    ${PROGRAM[EXTRA] ? `<div class="chips dchips"><button class="${comD ? '' : 'on'}" data-act="painelD" data-v="0">Sem o ${EXTRA}</button><button class="${comD ? 'on' : ''}" data-act="painelD" data-v="1">Com o ${EXTRA}</button><span>vale para o mapa e o ranking</span></div>` : ''}
     <div class="panel">
-      ${planned ? `<p class="note">Nenhum treino registrado no período. O mapa mostra o que o programa ${comD ? 'A+B+C+D' : 'A+B+C'} prevê numa semana.</p>` : ''}
+      ${planned ? `<p class="note">Nenhum treino registrado no período. O mapa mostra o que o programa ${[...ROT, ...(comD && PROGRAM[EXTRA] ? [EXTRA] : [])].join('+')} prevê numa semana.</p>` : ''}
       ${bodyMap(res)}
       <p class="note">Toque num músculo para ver o número. Séries auxiliares contam meia série. Para crescer, uma referência comum é de 10 a 20 séries por músculo por semana.</p>
     </div>
@@ -233,7 +233,7 @@ function renderProgress() {
     <div class="panel">
       ${mRank.map((x, i) => { const d = comD ? x.perWeekD : 0, base = x.perWeek - d;
         return `<div class="mrow ${i >= mRank.length - 3 ? 'low' : ''}"><span>${MUSCLES[x.m]}</span><div><i style="width:${base / maxM * 100}%;background:${heat(x.perWeek)}"></i>${d ? `<i class="dpart" style="width:${d / maxM * 100}%;--c:${heat(x.perWeek)}"></i>` : ''}</div><b>${fmtKg(x.perWeek)}${d ? `<em>+${fmtKg(d)}</em>` : ''}</b></div>`; }).join('')}
-      <p class="note">Os 3 marcados com ↓ são os menos trabalhados.${comD ? ' A parte listrada e o número “+” são o que o treino D acrescenta.' : ' Toque em “Com o D” para ver quanto o treino D acrescenta.'}</p>
+      <p class="note">Os 3 marcados com ↓ são os menos trabalhados.${!PROGRAM[EXTRA] ? '' : comD ? ` A parte listrada e o número “+” são o que o treino ${EXTRA} acrescenta.` : ` Toque em “Com o ${EXTRA}” para ver quanto o treino ${EXTRA} acrescenta.`}</p>
     </div>
 
     <div class="two-col">
@@ -323,5 +323,5 @@ function overviewHTML(hoje) {
     return `<g class="mh${v > 0 ? '' : ' zero'}" style="--f:${h.c};--o:${h.o}">${sh}</g>`; }).join('')}</svg>`;
   const cards = Object.keys(PROGRAM).map(w => { const res = workoutMuscles(w);
     return `<button class="ov-card${w === hoje ? ' hoje' : ''}" data-act="open" data-w="${w}"><div class="ov-figs">${svg(res, 'front')}${svg(res, 'back')}</div><b>${w}</b><span>~${workoutTime(w).est} min</span></button>`; }).join('');
-  return `<div class="ov"><svg width="0" height="0" style="position:absolute"><filter id="ov-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></svg>${cards}</div>`;
+  return `<div class="ov" style="grid-template-columns:repeat(${Math.min(4, Object.keys(PROGRAM).length)},1fr)"><svg width="0" height="0" style="position:absolute"><filter id="ov-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></svg>${cards}</div>`;
 }

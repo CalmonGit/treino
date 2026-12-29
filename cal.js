@@ -8,12 +8,12 @@ function calMaps() {
   realSessions().forEach(h => { const k = ymd(new Date(h.start)); (ses[k] = ses[k] || []).push(h); });
   DB.all('cardio').forEach(r => { (car[r.date] = car[r.date] || []).push(r); });
   /* previsão: a sequência A→B→C continua de onde parou, nos próximos dias de treino */
-  const pred = {}; const seq = ['A', 'B', 'C']; let i = Math.max(0, seq.indexOf(nextInRotation()));
+  const pred = {}; const seq = ROT.length ? ROT : Object.keys(PROGRAM); let i = Math.max(0, seq.indexOf(nextInRotation()));
   const d = new Date(); d.setHours(0, 0, 0, 0);
   if (ses[ymd(d)]) d.setDate(d.getDate() + 1);
   for (let n = 0; n < 120; n++, d.setDate(d.getDate() + 1)) {
     const p = S.schedule[d.getDay()]; if (!p) continue;
-    pred[ymd(d)] = p === 'D' ? 'D' : seq[i++ % 3];
+    pred[ymd(d)] = p === EXTRA ? EXTRA : seq[i++ % seq.length];
   }
   return { ses, car, pred };
 }
@@ -26,12 +26,12 @@ function calDay(d, maps, today) {
   const did = list.length > 0;
   return {
     k, list, plan, did, cardio: (maps.car[k] || []).length > 0,
-    missed: !did && past && plan && plan !== 'D',
+    missed: !did && past && plan && plan !== EXTRA,
     label: did ? list.map(h => h.workout).join('+') : (!past && plan ? (maps.pred[k] || plan) : ''),
   };
 }
 function calCell(d, st, today, extra = '') {
-  const cls = ['cday-c', st.did ? 'did' : '', st.missed ? 'miss' : '', !st.did && st.plan ? 'plan' : '', st.plan === 'D' && !st.did ? 'optday' : '', sameDay(d, today) ? 'today' : '', extra].join(' ');
+  const cls = ['cday-c', st.did ? 'did' : '', st.missed ? 'miss' : '', !st.did && st.plan ? 'plan' : '', st.plan === EXTRA && !st.did ? 'optday' : '', sameDay(d, today) ? 'today' : '', extra].join(' ');
   return { cls, act: st.did || st.cardio ? `data-act="calday" data-k="${st.k}"` : '' };
 }
 

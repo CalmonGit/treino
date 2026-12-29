@@ -521,3 +521,27 @@ input,textarea{font:inherit;color:inherit}
 .rest-pop .rp-box{background:#16264a;border-color:var(--blue)}
 .rest-pop span{color:#cddbf7}
 .rest-pop .rp-ok{background:var(--blue);color:#fff}
+.vautor{font-size:12px;color:var(--mut);margin:-4px 2px 8px}
+.edbar{display:flex;gap:8px;margin:12px 0 4px}
+.edbar button{flex:1;padding:13px 8px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--blue);font-size:15px;font-weight:600}
+.wcard.wnew{border-style:dashed;background:transparent}
+.wcard.wnew .wletter{background:transparent;border:1px dashed var(--line);color:var(--blue)}
+.ed-cfg{display:flex;gap:10px}
+.ed-cfg label{flex:1;font-size:12px;color:var(--mut)}
+.ed-cfg .field{margin-top:4px}
+#ed-list{max-height:46vh;overflow:auto;margin:4px 0 6px;border-top:1px solid var(--line)}
+.ed-ex{display:flex;align-items:center;gap:10px;width:100%;padding:8px 2px;border-bottom:1px solid var(--line);text-align:left}
+.ed-ex .thumb{width:40px;height:40px}
+.ed-tx{flex:1;min-width:0}
+.ed-tx b{display:block;font-size:15px;font-weight:600}
+.ed-tx small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-ex i{font-style:normal;color:var(--blue);font-size:20px;padding:0 6px}
+.ed-l{display:block;font-size:12px;color:var(--mut);margin:10px 2px 0}
+.ed-rows{border-top:1px solid var(--line)}
+.ed-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ed-num{width:22px;color:var(--mut);font-size:13px;text-align:center}
+.ed-nm{flex:1;min-width:0;font-size:15px}
+.ed-row button{width:36px;height:36px;border-radius:10px;background:var(--card2);font-size:16px}
+.ed-row button:disabled{opacity:.3}
+.ed-row .ed-rm{color:var(--red)}
+.ed-papel{margin:4px 0}

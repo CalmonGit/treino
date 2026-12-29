@@ -173,7 +173,7 @@ function progressListHTML() {
     <div class="tiles">
       ${['up', 'flat', 'stuck', 'down'].map(k => `<div class="tile" style="--c:${STATUS[k].c}"><b>${cnt(k)}</b><span>${STATUS[k].ico} ${STATUS[k].lbl}</span></div>`).join('')}
     </div>
-    <div class="chips">${['all', 'A', 'B', 'C', 'D'].map(f => `<button class="${progFilter === f ? 'on' : ''}" data-act="pfilter" data-f="${f}">${f === 'all' ? 'Todos' : 'Treino ' + f}</button>`).join('')}</div>
+    <div class="chips">${['all', ...Object.keys(PROGRAM)].map(f => `<button class="${progFilter === f ? 'on' : ''}" data-act="pfilter" data-f="${f}">${f === 'all' ? 'Todos' : 'Treino ' + f}</button>`).join('')}</div>
     ${attention.length ? `<div class="sec">Precisa de atenção</div><div class="plist">${attention.map(row).join('')}</div>` : ''}
     ${ready.length ? `<div class="sec">Pronto para subir carga</div><div class="plist">${ready.map(row).join('')}</div>` : ''}
     <div class="sec">Todos os exercícios</div><div class="plist">${list.map(row).join('')}</div>

@@ -294,6 +294,25 @@ const PROGRAM = {
 
 // Semana: 0=dom ... 6=sáb
 const DEFAULT_SCHEDULE = { 2: 'A', 4: 'B', 6: 'C', 0: 'D' };
+// rodízio e treino extra (opcional); o editor de treinos pode mudar
+let ROT = ['A', 'B', 'C'], EXTRA = 'D';
+
+// Vídeo padrão (só do Jeremy Ethier, e só os de técnica do próprio exercício).
+// Se você colar outro link no app, o seu vale no lugar deste.
+const VIDEOS = {
+  seated_db_shoulder_press: 'QAQ64hK4Xxs', barbell_deadlift: 'XxWcirHIwVo',
+  flat_db_press: 'QsYre__-aro', low_incline_db_press: 'QsYre__-aro', decline_db_press: 'QsYre__-aro',
+  barbell_back_squat: 'gcNh17Ckjgg', barbell_back_squat_progression: 'gcNh17Ckjgg',
+  barbell_bench_press: '4Y2ZdHCOXok', low_incline_barbell_press: '4Y2ZdHCOXok',
+  db_preacher_curl: 'jjnJHhzZUUM', behind_body_cable_curl: 'jjnJHhzZUUM',
+  cable_fly_mid: 'mLgYNdxj-Vw', pull_up: 'D-TL5hDQucI', cable_pushdown: '3jxrjl4B8-U',
+};
+const VIDEO_NOTA = {
+  low_incline_db_press: 'erros do supino com halteres (vale para o inclinado)', decline_db_press: 'erros do supino com halteres (vale para o declinado)',
+  low_incline_barbell_press: 'técnica do supino com barra (vale para o inclinado)', db_preacher_curl: 'erros da rosca bíceps', behind_body_cable_curl: 'erros da rosca bíceps',
+  cable_pushdown: 'erros no treino de tríceps', barbell_back_squat_progression: 'técnica do agachamento',
+};
+Object.entries(VIDEOS).forEach(([id, v]) => { EXERCISES[id].yt = 'https://www.youtube.com/watch?v=' + v; EXERCISES[id].ytAutor = 'Jeremy Ethier, em inglês' + (VIDEO_NOTA[id] ? ' · ' + VIDEO_NOTA[id] : ''); });
 
 // =====================================================================
 //  Músculos trabalhados por exercício (1 = principal, 0.5 = auxiliar)

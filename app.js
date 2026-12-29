@@ -100,9 +100,10 @@ function render() {
 
 /* ---------------- HOME ---------------- */
 function nextInRotation() {
-  const last = realSessions().filter(h => 'ABC'.includes(h.workout)).sort((a, b) => b.start - a.start)[0];
-  if (!last) return 'A';
-  return { A: 'B', B: 'C', C: 'A' }[last.workout];
+  if (!ROT.length) return Object.keys(PROGRAM)[0];
+  const last = realSessions().filter(h => ROT.includes(h.workout)).sort((a, b) => b.start - a.start)[0];
+  if (!last) return ROT[0];
+  return ROT[(ROT.indexOf(last.workout) + 1) % ROT.length];
 }
 function startOfWeek(d = new Date()) { const x = new Date(d); x.setHours(0, 0, 0, 0); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x; }
 function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
@@ -118,7 +119,7 @@ function renderHome() {
   } else {
     const plan = S.schedule[today.getDay()];
     let w, label;
-    if (plan === 'D') { w = 'D'; label = 'HOJE · EXTRA (SE QUISER)'; }
+    if (plan === EXTRA && PROGRAM[EXTRA]) { w = EXTRA; label = 'HOJE · EXTRA (SE QUISER)'; }
     else if (plan) { w = nextInRotation(); label = 'TREINO DE HOJE'; }
     else { w = nextInRotation(); label = 'PRÓXIMO TREINO · HOJE É DESCANSO'; }
     const n = exercisesOf(w).length; heroW = w;
@@ -135,21 +136,23 @@ function renderHome() {
     <div class="home-h"><div><small>${today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><h1>Treinos</h1></div>
       <button class="icon-btn" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
     ${weekStripHTML()}
-    <div class="sec">Programa · ABC full body + D extra</div>
+    <div class="sec">${progLabel('ABC full body + D extra')}</div>
     ${overviewHTML(S.active ? S.active.w : heroW)}
     ${hero}
     ${homeInstallCard()}
     ${homeBackupCard()}
     ${homeCardioCard()}
     ${cards}
+    <button class="wcard wnew" data-act="ed-neww"><div class="wletter">＋</div><div class="info"><b>Novo treino</b><span>Vazio ou copiando um que já existe</span></div></button>
     <div class="links"><button data-act="history">🗓️ Histórico</button><button data-act="backup">💾 Backup</button></div>
-    <p style="color:var(--mut2);font-size:12px;text-align:center;margin:6px 20px">Dias: ${sched} (domingo opcional). A sequência A→B→C continua de onde você parou.</p>`;
+    <p style="color:var(--mut2);font-size:12px;text-align:center;margin:6px 20px">Dias: ${sched} (domingo opcional). A sequência ${ROT.join("→") || "–"} continua de onde você parou.</p>`;
 }
 
 /* ---------------- TREINO ---------------- */
 const PALETTE = ['#f6d6c8', '#d6e4f6', '#dff3d8', '#f3e6c4', '#e6dcf6', '#f6d8e6'];
+const vidOf = id => S.videos[id] || (EXERCISES[id].yt ? { type: 'yt', url: EXERCISES[id].yt, padrao: true } : null);
 function thumb(id) {
-  const hasV = S.videos[id];
+  const hasV = vidOf(id);
   return `<button class="thumb fig" data-act="ex" data-id="${id}" aria-label="Ver ${esc(EXERCISES[id].name)}">${exThumbSVG(id)}${hasV ? '<span class="play">▶</span>' : ''}</button>`;
 }
 
@@ -218,7 +221,7 @@ function renderWorkout(w) {
       ${active ? `<button class="btn-out" data-act="finish">✓ Finalizar</button>` : `<button class="btn-out fill" data-act="start" data-w="${w}">▶ Iniciar</button>`}</div>
       <div class="prog"><span class="clock" id="clock">⏱ ${active ? '0s' : '—'}</span><div class="bar"><i id="pbar" style="width:${t ? d / t * 100 : 0}%"></i></div><span class="cnt" id="pcnt">${d}/${t}</span></div></div>
     ${otherActive ? `<p style="margin:8px 16px;color:var(--yel);font-size:14px">Há outro treino em andamento (${PROGRAM[S.active.w].title}). Iniciar este descarta aquele.</p>` : ''}
-    <div class="list">${miniMapHTML(w)}${PROGRAM[w].blocks.map((b, i) => blockHTML(w, b, i)).join('')}</div>
+    <div class="list">${miniMapHTML(w)}${PROGRAM[w].blocks.map((b, i) => blockHTML(w, b, i)).join('')}${editBarHTML(w)}</div>
     ${active ? `<button class="discard" data-act="discard">Descartar treino</button>` : ''}`;
   autosize();
   tickClock();
@@ -473,7 +476,7 @@ function ytId(url) {
 function ytStart(url) { const m = String(url).match(/[?&](?:t|start)=(\d+)/); return m ? +m[1] : 0; }
 
 async function openExercise(id) {
-  const E = EXERCISES[id]; const v = S.videos[id];
+  const E = EXERCISES[id]; const v = vidOf(id);
   let player = `<div class="vid"><div class="novid">Sem vídeo ainda.<br>Cole um link do YouTube ou escolha um vídeo do celular.</div></div>`;
   if (v && v.type === 'yt') {
     const isShort = /shorts\//.test(v.url);
@@ -484,12 +487,12 @@ async function openExercise(id) {
   const q = encodeURIComponent(`${E.en.replace(/\(.*?\)/g, '')} Jeremy Ethier Built With Science`);
   openSheet(`<h2>${E.name}</h2><div class="en">${E.en}</div>
     ${exFigHTML(id)}
-    ${player}
+    ${player}${v && v.padrao ? `<div class="vautor">Vídeo: ${E.ytAutor}</div>` : ''}
     <div class="vbtns">
-      <button class="pri" id="v-link">🔗 Colar link do YouTube</button>
+      <button class="pri" id="v-link">🔗 ${v ? 'Trocar vídeo (link)' : 'Colar link do YouTube'}</button>
       <button id="v-file">📁 Vídeo do celular</button>
       <button id="v-search">🔎 Buscar no YouTube</button>
-      ${v ? '<button id="v-del">🗑 Remover vídeo</button>' : ''}
+      ${S.videos[id] ? `<button id="v-del">🗑 ${E.yt ? 'Voltar ao vídeo padrão' : 'Remover vídeo'}</button>` : ''}
     </div>
     <div class="meta"><span>${repsLabel(id)}</span><span>${E.unit === 'bw' ? 'Peso corporal' : E.unit === 'add' ? 'Peso corporal + carga extra' : 'Carga em kg'}</span></div>
     <div class="meta"><span>🎯 ${E.muscles}</span></div>
@@ -529,14 +532,16 @@ function openSettings() {
     <button class="opt" id="s-links">🔗 Exportar só os links de vídeo</button>
     <h3>Dias de treino</h3>
     <div id="s-days"></div>
+    ${S.prog ? '<button class="opt" id="s-prog">↺ Voltar ao programa de treinos original</button>' : ''}
     <button class="opt red" id="s-reset">Apagar tudo e voltar ao início</button>
     <div class="src">Vídeos escolhidos do celular não entram no backup (ficam guardados no aparelho). Links do YouTube entram.</div>`);
   const days = [1, 2, 3, 4, 5, 6, 0];
-  $('#s-days').innerHTML = days.map(d => `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)"><span>${DOW[d]}</span><select data-d="${d}" class="field" style="width:auto;margin:0;padding:6px 10px">${['', 'A', 'B', 'C', 'D'].map(o => `<option value="${o}" ${S.schedule[d] === o || (!S.schedule[d] && !o) ? 'selected' : ''}>${o ? 'Treino ' + o + (o === 'D' ? ' (extra)' : '') : 'Descanso'}</option>`).join('')}</select></div>`).join('');
+  $('#s-days').innerHTML = days.map(d => `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)"><span>${DOW[d]}</span><select data-d="${d}" class="field" style="width:auto;margin:0;padding:6px 10px">${['', ...Object.keys(PROGRAM)].map(o => `<option value="${o}" ${S.schedule[d] === o || (!S.schedule[d] && !o) ? 'selected' : ''}>${o ? 'Treino ' + o + (o === 'D' ? ' (extra)' : '') : 'Descanso'}</option>`).join('')}</select></div>`).join('');
   $('#s-days').querySelectorAll('select').forEach(sel => sel.onchange = () => { const d = sel.dataset.d; if (sel.value) S.schedule[d] = sel.value; else delete S.schedule[d]; S.schedule = { ...S.schedule }; saveNow(); render(); });
   $('#s-bk').onclick = () => { closeSheet(); go({ name: 'backup' }); };
   $('#s-links').onclick = () => download('treino-videos.json', JSON.stringify(Object.fromEntries(Object.entries(S.videos).filter(([, v]) => v.type === 'yt')), null, 1));
-  $('#s-reset').onclick = () => { if (confirm('Apagar histórico, progresso, corpo, aeróbico, notas e cargas? Isso não pode ser desfeito.')) { S = blank(); saveNow(); DB.reset(); dbSeed(); closeSheet(); go({ name: 'home' }); } };
+  if ($('#s-prog')) $('#s-prog').onclick = () => voltaProgOriginal();
+  $('#s-reset').onclick = () => { if (confirm('Apagar histórico, progresso, corpo, aeróbico, notas e cargas? Isso não pode ser desfeito.')) { S = blank(); applyProg(); saveNow(); DB.reset(); dbSeed(); closeSheet(); go({ name: 'home' }); } };
 }
 function download(name, text, type = 'application/json') {
   const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob);
