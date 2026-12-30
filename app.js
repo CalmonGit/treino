@@ -367,6 +367,9 @@ const ACTIONS = {
       const bi = +row.closest('.card').dataset.block; const b = PROGRAM[w].blocks[bi];
       const lastInRound = !b.superset || b.items[b.items.length - 1].ex === id;
       if (lastInRound) startRest(getRest(w, bi), { w, bi });
+      // exercício (ou supersérie) terminado: recolhe o cartão
+      const idsB = b.superset ? b.items.map(x => x.ex) : [b.ex];
+      if (idsB.every(x => exDone(w, x))) { S.collapsed[blockKey(w, bi)] = true; saveNow(); row.classList.add('ok'); t.textContent = '✓'; setTimeout(() => { if (view.name === 'workout' && view.w === w) { const y = scrollY; render(); scrollTo(0, y); } }, 450); return; }
     } else set.done = false;
     saveNow();
     if (fresh) { render(); return; }
