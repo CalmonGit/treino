@@ -569,3 +569,20 @@ input,textarea{font:inherit;color:inherit}
 .aq-it.on{background:var(--done-row)}
 .aq-it.on .aq-ck{background:var(--green);border-color:var(--green);color:#fff}
 .aq-it.on .aq-tx b{color:var(--mut)}
+/* ===== Cores: só azul, branco e cinza (opção 1 aprovada em 30/12/2026) ===== */
+:root{--done-row:rgba(76,141,255,.14);--done-card:rgba(76,141,255,.55);--ok:#4c8dff;--ok-claro:#8db8ff}
+.chip-done{color:var(--ok-claro);border-color:rgba(76,141,255,.7);background:rgba(76,141,255,.12)}
+.prev i{background:#8b95a3}
+.row.ok .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.restbar.end{background:#16233a}.restbar.end .resttime{color:#cfe0ff}
+.aq-card.done .aq-ico{background:rgba(76,141,255,.18)}.aq-card.done .aq-tt span{color:var(--ok-claro)}
+.aq-it.on .aq-ck{background:var(--ok);border-color:var(--ok)}.aq-r{color:var(--ok-claro)}
+.cday.done .cd-box{background:var(--ok);border-color:var(--ok);color:#fff}
+.day .cdot.on,.mday .cdot.on{background:var(--ok-claro)}
+.lg.cd{background:var(--ok-claro)}
+.goal em{color:var(--ok-claro);border-color:var(--ok-claro)}
+.bk-status.ok{border-color:rgba(76,141,255,.55)}.bk-status.ok .bk-ico{background:rgba(76,141,255,.16);color:var(--ok-claro)}
+.mini-link{color:var(--ok-claro)}
+.rest-pop .rp-passou,.rest-pop .rp-qt{color:var(--ok-claro)}
+.aviso-outro{color:var(--ok-claro)}
+.rest-pop .rp-frase{font-size:21px;font-weight:800;color:#fff;margin:2px 0 10px;line-height:1.25;text-shadow:0 0 18px rgba(141,184,255,.45)}

@@ -46,8 +46,9 @@ function seedNote(w, id) {
 }
 const getPrev = (w, id) => S.last[exKey(w, id)] || seedPrev(w, id);
 const getNote = (w, id) => S.notes[exKey(w, id)] ?? seedNote(w, id);
-const getRest = (w, i) => S.rest[blockKey(w, i)] ?? PROGRAM[w].blocks[i].rest;
-const getCount = (w, i) => { const b = PROGRAM[w].blocks[i]; return S.setCount[blockKey(w, i)] ?? (b.superset ? b.rounds : b.sets); };
+const tmpOf = w => (S.tmp && S.tmp[w]) || {};
+const getRest = (w, i) => tmpOf(w).rest?.[blockKey(w, i)] ?? S.rest[blockKey(w, i)] ?? PROGRAM[w].blocks[i].rest;
+const getCount = (w, i) => { const b = PROGRAM[w].blocks[i]; return tmpOf(w).count?.[blockKey(w, i)] ?? S.setCount[blockKey(w, i)] ?? (b.superset ? b.rounds : b.sets); };
 function exercisesOf(w) { const out = []; PROGRAM[w].blocks.forEach(b => b.superset ? b.items.forEach(it => out.push(it.ex)) : out.push(b.ex)); return out; }
 
 /* ---------------- treino ativo ---------------- */
@@ -220,7 +221,7 @@ function renderWorkout(w) {
       <div class="ttl"><small>${active ? 'Treino de hoje' : 'Pré-visualização'}</small><h1>${PROGRAM[w].title}</h1></div>
       ${active ? `<button class="btn-out" data-act="finish">✓ Finalizar</button>` : `<button class="btn-out fill" data-act="start" data-w="${w}">▶ Iniciar</button>`}</div>
       <div class="prog"><span class="clock" id="clock">⏱ ${active ? '0s' : '—'}</span><div class="bar"><i id="pbar" style="width:${t ? d / t * 100 : 0}%"></i></div><span class="cnt" id="pcnt">${d}/${t}</span></div></div>
-    ${otherActive ? `<p style="margin:8px 16px;color:var(--yel);font-size:14px">Há outro treino em andamento (${PROGRAM[S.active.w].title}). Iniciar este descarta aquele.</p>` : ''}
+    ${otherActive ? `<p class="aviso-outro" style="margin:8px 16px;font-size:14px">Há outro treino em andamento (${PROGRAM[S.active.w].title}). Iniciar este descarta aquele.</p>` : ''}
     <div class="list">${aquecHTML()}${miniMapHTML(w)}${PROGRAM[w].blocks.map((b, i) => blockHTML(w, b, i)).join('')}${editBarHTML(w)}</div>
     ${active ? `<button class="discard" data-act="discard">Descartar treino</button>` : ''}`;
   autosize();
@@ -271,12 +272,22 @@ function tickRest() {
   if (left <= -8) stopRest();
 }
 
+/* frases de motivação do aviso de fim de descanso */
+const FRASES = ['Bora!', 'Hora de fazer forte e com técnica.', 'Respira, concentra e vai!', 'Foco na execução, sem pressa.', 'Cada série conta.', 'Mais uma pra conta!', 'Controle na descida, força na subida.', 'Você aguenta mais do que pensa.', 'Bora, sem enrolar!', 'Técnica primeiro, carga depois.'];
+const sorteia = a => a[Math.floor(Math.random() * a.length)];
+function fraseMotiv(faltam, acabouEx, ultimo) {
+  if (ultimo) return sorteia(['Fechou o treino! 🔥', 'Treino concluído, mandou bem! 🔥', 'Missão cumprida! 🔥']);
+  if (acabouEx) return sorteia(['Bora pro próximo! 💪', 'Esse já foi. Próximo! 💪', 'Mais um riscado da lista! 💪']);
+  if (faltam === 1) return sorteia(['Só falta mais uma! 💪', 'Última! Capricha! 💪', 'Só mais uma, faz valer! 💪']);
+  if (faltam === 2) return sorteia(['Só faltam mais duas! 💪', 'Mais duas e acabou esse! 💪']);
+  return sorteia(FRASES);
+}
 /* aviso grande de fim do descanso (aparece também no modo silencioso) */
 function restDonePop(fim = Date.now(), ctx = null) {
   let el = $('#rest-pop');
   if (!el) { el = document.createElement('div'); el.id = 'rest-pop'; el.className = 'rest-pop'; el.setAttribute('role', 'alert'); document.body.appendChild(el); el.onclick = () => el.classList.remove('on'); }
   const nm = id => EXERCISES[id].name.split(' (')[0];
-  let ex = '', info = 'Hora da próxima série';
+  let ex = '', info = 'Hora da próxima série', frase = sorteia(FRASES);
   const a = S.active;
   if (a && ctx && a.w === ctx.w && PROGRAM[ctx.w].blocks[ctx.bi]) {
     const b = PROGRAM[ctx.w].blocks[ctx.bi], ids = b.superset ? b.items.map(x => x.ex) : [b.ex];
@@ -287,9 +298,10 @@ function restDonePop(fim = Date.now(), ctx = null) {
       const prox = exercisesOf(ctx.w).find(x => !exDone(ctx.w, x));
       const qt = `<b class="rp-qt">${feitas} de ${total} ${un} feitas ✓</b>`;
       info = qt + (prox ? `Próximo exercício: <b class="rp-prox">${nm(prox)}</b>` : 'Essa foi a última série do treino. Toque em Finalizar.');
-    } else info = `<b class="rp-qt">${feitas} de ${total} ${un} feitas</b>Próxima: ${b.superset ? 'rodada' : 'série'} ${Math.min(feitas + 1, total)}`;
+      frase = fraseMotiv(0, true, !prox);
+    } else { info = `<b class="rp-qt">${feitas} de ${total} ${un} feitas</b>Próxima: ${b.superset ? 'rodada' : 'série'} ${Math.min(feitas + 1, total)}`; frase = fraseMotiv(total - feitas, false, false); }
   } else if (a) { const id = exercisesOf(a.w).find(x => !exDone(a.w, x)); if (id) info = `Próximo: ${nm(id)}`; }
-  el.innerHTML = `<div class="rp-box"><div class="rp-ico">⏱</div><b>Descanso acabou!</b><em class="rp-hora">Acabou às ${new Date(fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}<br><i class="rp-passou"></i></em>${ex ? `<div class="rp-ex">${ex}</div>` : ''}<span>${info}</span><button class="rp-ok">OK</button></div>`;
+  el.innerHTML = `<div class="rp-box"><div class="rp-ico">⏱</div><b>Descanso acabou!</b><div class="rp-frase">${frase}</div><em class="rp-hora">Acabou às ${new Date(fim).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}<br><i class="rp-passou"></i></em>${ex ? `<div class="rp-ex">${ex}</div>` : ''}<span>${info}</span><button class="rp-ok">OK</button></div>`;
   el.classList.add('on');
   // tempo que já passou desde o fim, contando ao vivo até tocar em OK
   const passou = () => { const s = Math.max(0, Math.floor((Date.now() - fim) / 1000)); const p = el.querySelector('.rp-passou'); if (p) p.textContent = `há ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -365,7 +377,8 @@ const ACTIONS = {
     const row = t.closest('.row'); row.querySelectorAll('.cell').forEach(c => { if (c.placeholder) { c.value = c.placeholder; c.dispatchEvent(new Event('input', { bubbles: true })); } });
   },
   addset: t => {
-    const w = view.w, bi = +t.dataset.b; S.setCount[blockKey(w, bi)] = getCount(w, bi) + 1; ensureSets(w); save(); render();
+    const w = view.w, bi = +t.dataset.b, n = getCount(w, bi) + 1;
+    ondeSalvar(w, bi, `${n} séries`, 'count', m => { m[blockKey(w, bi)] = n; });
   },
   'rest-set': t => openRestSheet(view.w, +t.dataset.b),
   'rest-adj': t => { if (!rest) return; rest.end += (+t.dataset.v) * 1000; rest.beeped = false; $('#restbar').classList.remove('end'); tickRest(); },
@@ -373,7 +386,7 @@ const ACTIONS = {
   ex: t => openExercise(t.dataset.id),
   menu: t => openMenu(view.w, t.dataset.id, +t.dataset.b),
   finish: () => finishWorkout(),
-  discard: () => { if (confirm('Descartar este treino? Nada será salvo.')) { S.active = null; saveNow(); stopRest(); wake(false); go({ name: 'home' }); } },
+  discard: () => { if (confirm('Descartar este treino? Nada será salvo.')) { fimTmp(); S.active = null; saveNow(); stopRest(); wake(false); go({ name: 'home' }); } },
   'sheet-close': () => closeSheet(),
   settings: () => openSettings(),
   session: t => go({ name: 'session', id: t.dataset.id }),
@@ -408,7 +421,7 @@ function finishWorkout() {
       .map(x => ({ set: x.set, kg: x.kg === '' ? null : +x.kg, reps: x.reps === '' ? null : +x.reps }));
     if (done.length) { entries[id] = done; nsets += done.length; }
   }
-  if (!nsets) { if (confirm('Nenhuma série marcada. Descartar o treino?')) { S.active = null; saveNow(); stopRest(); go({ name: 'home' }); } return; }
+  if (!nsets) { if (confirm('Nenhuma série marcada. Descartar o treino?')) { fimTmp(); S.active = null; saveNow(); stopRest(); go({ name: 'home' }); } return; }
   const [d, t] = progress(w);
   if (d < t && !confirm(`Você fez ${d} de ${t} exercícios. Finalizar mesmo assim?`)) return;
   // séries feitas viram o "anterior" da próxima vez; as não feitas mantêm o valor antigo
@@ -417,7 +430,7 @@ function finishWorkout() {
     S.last[k] = rows.map((x, i) => x.done ? { kg: x.kg === '' ? null : +x.kg, reps: x.reps === '' ? null : +x.reps } : old[i]).filter(Boolean);
   }
   const ses = dbSaveSession({ workout: w, start: a.start, end: Date.now(), entries });
-  S.active = null; saveNow(); DB.flush(); stopRest(); wake(false);
+  fimTmp(); S.active = null; saveNow(); DB.flush(); stopRest(); wake(false);
   toast(`Treino salvo! ${nsets} séries · ${fmtDur(ses.end - ses.start)}`);
   go({ name: 'home' });
 }
@@ -453,8 +466,22 @@ function openRestSheet(w, bi) {
   const opts = [30, 45, 60, 75, 90, 120, 150, 180];
   openSheet(`<h2>Tempo de descanso</h2><div class="en">${PROGRAM[w].blocks[bi].superset ? 'Conta depois de cada rodada da supersérie' : 'Conta depois de cada série'}</div>
     <div class="restpick">${opts.map(o => `<button data-r="${o}" class="${o === cur ? 'on' : ''}">${mmss(o)}</button>`).join('')}</div>`);
-  $('#sheet').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.rest[blockKey(w, bi)] = +b.dataset.r; save(); closeSheet(); render(); });
+  $('#sheet').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = +b.dataset.r; ondeSalvar(w, bi, `Descanso de ${mmss(r)}`, 'rest', m => { m[blockKey(w, bi)] = r; }); });
 }
+/* Toda mudança de descanso ou de nº de séries pergunta: só neste treino ou também nos próximos.
+   "Só neste" fica em S.tmp[w] e some quando o treino é finalizado ou descartado. */
+function ondeSalvar(w, bi, oque, campo, muda) {
+  const k = blockKey(w, bi), b = PROGRAM[w].blocks[bi];
+  const nome = (b.superset ? b.items.map(x => x.ex) : [b.ex]).map(id => EXERCISES[id].name.split(' (')[0]).join(' + ');
+  const hoje = S.active && S.active.w === w;
+  const fim = () => { if (S.active) ensureSets(S.active.w); save(); closeSheet(); render(); };
+  openSheet(`<h2>Salvar para quando?</h2><div class="en">${oque} · ${nome}</div>
+    <button class="opt" id="ow-um">${hoje ? 'Só no treino de hoje' : `Só na próxima vez que fizer o ${PROGRAM[w].title}`}</button>
+    <button class="opt" id="ow-todos">${hoje ? 'Hoje e nos próximos treinos' : `Na próxima e em todas as seguintes`}</button>`);
+  $('#ow-um').onclick = () => { S.tmp = S.tmp || {}; const t = S.tmp[w] = S.tmp[w] || {}; muda(t[campo] = t[campo] || {}); fim(); };
+  $('#ow-todos').onclick = () => { const t = tmpOf(w)[campo]; if (t) delete t[k]; muda(campo === 'rest' ? S.rest : S.setCount); fim(); };
+}
+function fimTmp() { if (S.active && S.tmp) delete S.tmp[S.active.w]; }
 function openMenu(w, id, bi) {
   openSheet(`<h2>${EXERCISES[id].name}</h2><div class="en">${EXERCISES[id].en}</div>
     <button class="opt" id="m-ex">▶ Ver técnica e vídeo</button>
@@ -463,8 +490,8 @@ function openMenu(w, id, bi) {
     <button class="opt" id="m-reset">↺ Voltar nº de séries ao padrão</button>`);
   $('#m-ex').onclick = () => openExercise(id);
   $('#m-rest').onclick = () => openRestSheet(w, bi);
-  $('#m-del').onclick = () => { const n = getCount(w, bi); if (n > 1) { S.setCount[blockKey(w, bi)] = n - 1; ensureSets(w); save(); } closeSheet(); render(); };
-  $('#m-reset').onclick = () => { delete S.setCount[blockKey(w, bi)]; ensureSets(w); save(); closeSheet(); render(); };
+  $('#m-del').onclick = () => { const n = getCount(w, bi) - 1; if (n < 1) { closeSheet(); return; } ondeSalvar(w, bi, `${n} séries`, 'count', m => { m[blockKey(w, bi)] = n; }); };
+  $('#m-reset').onclick = () => { const b = PROGRAM[w].blocks[bi], n = b.superset ? b.rounds : b.sets; ondeSalvar(w, bi, `Voltar ao padrão (${n} séries)`, 'count', m => { m[blockKey(w, bi)] = n; }); };
 }
 
 /* ---------------- exercício: vídeo + orientações ---------------- */

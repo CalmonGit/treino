@@ -336,7 +336,7 @@ ACTIONS.cedit = t => {
 function homeCardioCard() {
   const d = new Date(); if (!CARDIO_DAYS.includes(d.getDay())) return '';
   const key = ymd(d); const recs = cardioOn(key);
-  return `<button class="wcard" data-act="cedit" data-date="${key}"><div class="wletter" style="background:#1f3b2a;color:#3fb56b">${recs.length ? '✓' : '🏃'}</div><div class="info"><b>Aeróbico de hoje</b><span>${recs.length ? recs.map(cardioSummary).join(' · ') : 'Ainda não registrado · toque para marcar'}</span></div><div class="chev">›</div></button>`;
+  return `<button class="wcard" data-act="cedit" data-date="${key}"><div class="wletter" style="background:rgba(76,141,255,.16);color:#8db8ff">${recs.length ? '✓' : '🏃'}</div><div class="info"><b>Aeróbico de hoje</b><span>${recs.length ? recs.map(cardioSummary).join(' · ') : 'Ainda não registrado · toque para marcar'}</span></div><div class="chev">›</div></button>`;
 }
 
 /* ---------------- início ---------------- */

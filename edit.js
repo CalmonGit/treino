@@ -41,10 +41,11 @@ function progLabel(padrao) {
 // grava descanso / nº de séries ajustados dentro do próprio bloco antes de mudar a ordem
 function bake(w) {
   PROGRAM[w].blocks.forEach((b, i) => {
-    const k = blockKey(w, i); b.rest = getRest(w, i); const n = getCount(w, i);
+    const k = blockKey(w, i); b.rest = S.rest[k] ?? b.rest; const n = S.setCount[k] ?? (b.superset ? b.rounds : b.sets);
     if (b.superset) b.rounds = n; else b.sets = n;
     delete S.rest[k]; delete S.setCount[k]; delete S.collapsed[k];
   });
+  if (S.tmp) delete S.tmp[w];
 }
 const blockIds = b => b.superset ? b.items.map(x => x.ex) : [b.ex];
 const blockName = b => blockIds(b).map(id => EXERCISES[id].name.split(' (')[0]).join(' + ');
