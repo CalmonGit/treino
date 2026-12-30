@@ -545,3 +545,27 @@ input,textarea{font:inherit;color:inherit}
 .ed-row button:disabled{opacity:.3}
 .ed-row .ed-rm{color:var(--red)}
 .ed-papel{margin:4px 0}
+/* Aquecimento (topo do treino) */
+.aq-card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.aq-card.done{border-color:var(--done-card)}
+.aq-head{display:flex;width:100%;align-items:center;gap:10px;padding:12px;text-align:left}
+.aq-ico{width:36px;height:36px;border-radius:10px;background:rgba(240,113,79,.16);display:grid;place-items:center;font-size:18px;flex:none}
+.aq-card.done .aq-ico{background:rgba(63,181,107,.18)}
+.aq-tt{flex:1;min-width:0;display:flex;flex-direction:column}
+.aq-tt b{font-size:16px}
+.aq-tt span{font-size:13px;color:var(--mut)}
+.aq-card.done .aq-tt span{color:var(--green)}
+.aq-cnt{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.aq-head em{font-style:normal;color:var(--mut);font-size:16px;width:14px;text-align:center}
+.aq-list{border-top:1px solid var(--line)}
+.aq-it{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.aq-it:last-child{border-bottom:0}
+.aq-n{width:24px;height:24px;border-radius:7px;background:var(--in);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut);flex:none}
+.aq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.aq-tx b{font-size:15px;font-weight:600}
+.aq-r{font-size:13px;color:var(--red);font-weight:600}
+.aq-d{font-size:12px;color:var(--mut);line-height:1.3}
+.aq-ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--mut2);display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
+.aq-it.on{background:var(--done-row)}
+.aq-it.on .aq-ck{background:var(--green);border-color:var(--green);color:#fff}
+.aq-it.on .aq-tx b{color:var(--mut)}

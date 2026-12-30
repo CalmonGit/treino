@@ -221,7 +221,7 @@ function renderWorkout(w) {
       ${active ? `<button class="btn-out" data-act="finish">✓ Finalizar</button>` : `<button class="btn-out fill" data-act="start" data-w="${w}">▶ Iniciar</button>`}</div>
       <div class="prog"><span class="clock" id="clock">⏱ ${active ? '0s' : '—'}</span><div class="bar"><i id="pbar" style="width:${t ? d / t * 100 : 0}%"></i></div><span class="cnt" id="pcnt">${d}/${t}</span></div></div>
     ${otherActive ? `<p style="margin:8px 16px;color:var(--yel);font-size:14px">Há outro treino em andamento (${PROGRAM[S.active.w].title}). Iniciar este descarta aquele.</p>` : ''}
-    <div class="list">${miniMapHTML(w)}${PROGRAM[w].blocks.map((b, i) => blockHTML(w, b, i)).join('')}${editBarHTML(w)}</div>
+    <div class="list">${aquecHTML()}${miniMapHTML(w)}${PROGRAM[w].blocks.map((b, i) => blockHTML(w, b, i)).join('')}${editBarHTML(w)}</div>
     ${active ? `<button class="discard" data-act="discard">Descartar treino</button>` : ''}`;
   autosize();
   tickClock();
