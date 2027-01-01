@@ -313,6 +313,9 @@ const VIDEO_NOTA = {
   cable_pushdown: 'erros no treino de tríceps', barbell_back_squat_progression: 'técnica do agachamento',
 };
 Object.entries(VIDEOS).forEach(([id, v]) => { EXERCISES[id].yt = 'https://www.youtube.com/watch?v=' + v; EXERCISES[id].ytAutor = 'Jeremy Ethier, em inglês' + (VIDEO_NOTA[id] ? ' · ' + VIDEO_NOTA[id] : ''); });
+// exceções escolhidas pelo Kaio (outro canal, quando o Jeremy não tem vídeo de técnica do exercício)
+const VIDEOS_OUTROS = { lat_pulldown: ['bNmvKpJSWKM', 'Andrew Kwong (DeltaBolic), em inglês'] };
+Object.entries(VIDEOS_OUTROS).forEach(([id, [v, autor]]) => { EXERCISES[id].yt = 'https://www.youtube.com/watch?v=' + v; EXERCISES[id].ytAutor = autor; });
 
 // =====================================================================
 //  Músculos trabalhados por exercício (1 = principal, 0.5 = auxiliar)
